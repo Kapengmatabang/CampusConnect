@@ -150,14 +150,14 @@ function img($o) {
 function statusPill($status) {
     switch ($status) {
         case 'Interview':
-            return ['label' => '📅 Interview Scheduled', 'class' => 'status-interview'];
+            return ['label' => ' Interview Scheduled', 'class' => 'status-interview'];
         case 'Approved':
-            return ['label' => '✔ Approved', 'class' => 'status-approved'];
+            return ['label' => ' Approved', 'class' => 'status-approved'];
         case 'Rejected':
             return ['label' => 'Not Selected', 'class' => 'status-rejected'];
         case 'Pending':
         default:
-            return ['label' => '⏳ Pending Review', 'class' => 'status-pending'];
+            return ['label' => ' Pending Review', 'class' => 'status-pending'];
     }
 }
 
@@ -195,10 +195,68 @@ function splitLines($text, $splitCommas = false) {
     <!-- EXTERNAL STUDENT ORGANIZATIONS CSS -->
     <link rel="stylesheet" href="../css/student/organizations.css">
 
-    <!-- Modal extras (positions / qualifications).
+    <!-- Modal extras (positions / qualifications) + header search.
          Kept here so this single file is all you need to replace.
          Fallback colors are used if your CSS variables are missing. -->
     <style>
+        /* =========================
+           SEARCH IN HEADER (upper right)
+        ========================= */
+        .header {
+            position: relative;
+        }
+
+        .header-search {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            width: 260px;
+        }
+
+        .header-search input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 14px 10px 36px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            background: rgba(255, 255, 255, 0.08);
+            color: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .header-search input:focus {
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+        }
+
+        .header-search .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+        /* Light mode readability */
+        .light .header-search input {
+            background: #ffffff;
+            color: #111111;
+        }
+
+        /* On phones: put it under the title, full width */
+        @media (max-width: 640px) {
+            .header-search {
+                position: static;
+                width: 100%;
+                margin-top: 12px;
+            }
+        }
+
+        /* =========================
+           MODAL EXTRAS
+        ========================= */
         .modal-content {
             max-height: 90vh;
             overflow-y: auto;
@@ -264,16 +322,18 @@ function splitLines($text, $splitCommas = false) {
     <a href="dashboard.php" class="back-btn">⬅ Back</a>
     <h2>Explore Organizations</h2>
     <p><?= htmlspecialchars($student_course) ?></p>
-</div>
 
-<!-- SEARCH -->
-<div class="search-wrap">
-    <input
-        type="text"
-        id="orgSearch"
-        placeholder="Search organizations..."
-        onkeyup="filterOrgs()"
-    >
+    <!-- SEARCH (upper right) -->
+    <div class="header-search">
+        <span class="search-icon"></span>
+        <input
+            type="search"
+            id="orgSearch"
+            placeholder="Search organizations..."
+            oninput="filterOrgs()"
+            autocomplete="off"
+        >
+    </div>
 </div>
 
 <?php
