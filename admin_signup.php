@@ -3,14 +3,15 @@ session_start();
 
 // ============================================================
 // SETTINGS
+// The setup key is NOT written in this file anymore (this file is on
+// GitHub, so anything written here is public to whoever can see the repo).
+// Set it as an environment variable instead:
+//   Render: Environment -> ADMIN_SETUP_KEY = (your secret key)
 // ============================================================
+$setupKeyConfigured = getenv('ADMIN_SETUP_KEY') ?: '';
 
-// The "Setup Key" needed to register as Main Admin.
-// CHANGE THIS to your own secret before using the page.
-define('ADMIN_SETUP_KEY', 'ADMINMIKAELASEVEN');
-
-// Set to false when everything works.
-define('DEBUG', true);
+// Set to false on the live site (true shows technical errors to visitors).
+define('DEBUG', false);
 
 ini_set('display_errors', DEBUG ? 1 : 0);
 ini_set('log_errors', 1);
@@ -20,9 +21,11 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Pragma: no-cache");
+header("X-Robots-Tag: noindex, nofollow");
 
 // DATABASE (same settings as login.php)
 require __DIR__ . '/db.php';
+require_once __DIR__ . '/includes/rate_limit.php';
 $conn->set_charset("utf8mb4");
 
 $error = "";
@@ -32,17 +35,6 @@ if (empty($_SESSION['csrf'])) {
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
 }
 $csrf = $_SESSION['csrf'];
-
-// Basic brute-force guard on the setup key (5 tries, then 5 min lock)
-$maxTries = 5;
-$lockSecs = 300;
-$locked   = false;
-
-if (!empty($_SESSION['key_lock_until']) && time() < $_SESSION['key_lock_until']) {
-    $locked = true;
-} elseif (!empty($_SESSION['key_lock_until'])) {
-    unset($_SESSION['key_lock_until'], $_SESSION['key_fails']);
-}
 
 
 // ============================================================
@@ -60,26 +52,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $error = "Your session expired. Please refresh the page and try again.";
 
-    } elseif ($locked) {
+    } elseif ($setupKeyConfigured === '') {
 
-        $error = "Too many wrong keys. Please wait a few minutes and try again.";
+        $error = "Admin registration is turned off. Set the ADMIN_SETUP_KEY environment variable first.";
 
-    } elseif (ADMIN_SETUP_KEY === 'CHANGE_THIS_KEY') {
+    } elseif (login_is_blocked($conn, 'setup', 'setup-key')) {
 
-        $error = "Open admin_signup.php and set ADMIN_SETUP_KEY at the top first.";
+        // limit is kept in the database, so clearing cookies does not reset it
+        $error = "Too many wrong keys. Please wait " . LOGIN_WINDOW_MINUTES . " minutes and try again.";
 
     } elseif (!preg_match('/^[A-Za-z0-9._-]{3,60}$/', $username)) {
 
         $error = "Username must be 3-60 characters: letters, numbers, dots, underscores or hyphens.";
 
-    } elseif (!hash_equals(ADMIN_SETUP_KEY, $setupKey)) {
+    } elseif (!hash_equals($setupKeyConfigured, $setupKey)) {
 
-        $_SESSION['key_fails'] = ($_SESSION['key_fails'] ?? 0) + 1;
-
-        if ($_SESSION['key_fails'] >= $maxTries) {
-            $_SESSION['key_lock_until'] = time() + $lockSecs;
-        }
-
+        login_record_failure($conn, 'setup', 'setup-key');
         $error = "Invalid setup key.";
 
     } elseif (strlen($password) < 8) {
@@ -116,10 +104,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->execute();
                 $stmt->close();
 
-                unset($_SESSION['key_fails']);
+                login_clear($conn, 'setup', 'setup-key');
                 $_SESSION['csrf'] = bin2hex(random_bytes(32));
 
-                header("Location: login.php?registered=1");
+                // admins now log in on their own page
+                header("Location: admin/login.php");
                 exit();
             }
 
@@ -141,6 +130,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
 <title>Admin Registration</title>
 <link rel="icon" type="image/png" href="img/favicon.png">
 
@@ -162,14 +152,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         padding: 40px 16px;
     }
 
+    /* ---------- BACK BUTTON ---------- */
+    .back-btn {
+        position: fixed;
+        top: 14px;
+        left: 14px;
+        z-index: 10;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 0 16px 0 10px;
+        font-size: 15px;
+        font-weight: 600;
+        color: #047857;
+        text-decoration: none;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        border-radius: 999px;
+        transition: background .15s;
+    }
+
+    .back-btn:hover { background: #d1fae5; }
+
+    .back-btn:focus-visible {
+        outline: 3px solid #f5a623;
+        outline-offset: 2px;
+    }
+
+    .back-btn svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
     .card {
         width: 100%;
         max-width: 472px;
+        margin-top: 44px;              /* room for the back button */
         background: #ffffff;
         border: 1px solid #e5e7eb;
         border-radius: 24px;
         box-shadow: 0 10px 40px rgba(15, 23, 42, .08);
-        padding: 52px 26px 28px;
+        padding: 40px 26px 28px;
     }
 
     h1 {
@@ -220,9 +249,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     input[type="text"],
     input[type="password"] {
         width: 100%;
-        height: 40px;
+        height: 44px;
         padding: 0 14px;
-        font-size: 14px;
+        font-size: 16px;               /* 16px also stops iOS zoom-on-tap */
         font-family: inherit;
         color: #0f172a;
         background: #f8fafc;
@@ -252,11 +281,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     .btn-primary {
         width: 100%;
-        height: 40px;
+        height: 46px;
         margin-top: 6px;
         border: none;
         border-radius: 999px;
-        font-size: 14px;
+        font-size: 15px;
         font-weight: 700;
         font-family: inherit;
         color: #ffffff;
@@ -289,7 +318,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         justify-content: center;
         gap: 8px;
         width: 100%;
-        height: 40px;
+        min-height: 44px;
         border-radius: 999px;
         border: 1px solid #a7f3d0;
         background: #ecfdf5;
@@ -316,6 +345,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <body>
 
+<a href="index.html" class="back-btn" id="backBtn">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    Back
+</a>
+
 <div class="card">
 
     <h1>Admin Registration</h1>
@@ -328,7 +364,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <?php if ($error): ?>
-        <div class="alert-error"><?= htmlspecialchars($error) ?></div>
+        <div class="alert-error" role="alert"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
 
     <form method="POST" autocomplete="off" id="signupForm">
@@ -339,7 +375,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <label for="username">Username</label>
             <input type="text" id="username" name="username"
                    value="<?= htmlspecialchars($_POST['username'] ?? '') ?>"
-                   required>
+                   autocomplete="username" required>
         </div>
         <div class="hint">Letters, numbers, dots, underscores, or hyphens — whatever you want.</div>
 
@@ -353,13 +389,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="field field-gap">
             <label for="password">Password</label>
             <input type="password" id="password" name="password"
-                   placeholder="At least 8 characters" required>
+                   placeholder="At least 8 characters" autocomplete="new-password" required>
         </div>
 
         <div class="field field-gap">
             <label for="confirm_password">Confirm Password</label>
             <input type="password" id="confirm_password" name="confirm_password"
-                   placeholder="Repeat password" required>
+                   placeholder="Repeat password" autocomplete="new-password" required>
         </div>
 
         <button type="submit" class="btn-primary" id="submitBtn">Create Account</button>
@@ -367,11 +403,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </form>
 
     <p class="login-line">
-        Already have an account? <a href="login.php">Login</a>
+        Already have an account? <a href="admin/login.php">Login</a>
     </p>
 
     <a href="signup.php" class="btn-switch">
-        <svg viewBox="0 0 24 24">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M17 3l4 4-4 4"/>
             <path d="M21 7H9"/>
             <path d="M7 21l-4-4 4-4"/>
@@ -387,6 +423,17 @@ document.getElementById("signupForm").addEventListener("submit", function () {
     var btn = document.getElementById("submitBtn");
     btn.disabled = true;
     btn.textContent = "Creating...";
+});
+
+// BACK BUTTON: go back if the previous page is on our site,
+// otherwise the normal link to index.html is followed.
+document.getElementById("backBtn").addEventListener("click", function (e) {
+    var cameFromSameSite =
+        document.referrer && document.referrer.indexOf(window.location.host) !== -1;
+    if (cameFromSameSite && window.history.length > 1) {
+        e.preventDefault();
+        window.history.back();
+    }
 });
 </script>
 

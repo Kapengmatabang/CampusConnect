@@ -10,6 +10,89 @@
 
     <!-- RESPONSIVE FIX (kept after style.css so it overrides it) -->
     <style>
+
+      /* ===== #1 SMOOTH SCROLLING ===== */
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px; /* so the sticky navbar doesn't cover the section title */
+      }
+
+      /* ===== #6 ACCESSIBILITY ===== */
+      .skip-link {
+        position: absolute;
+        left: 12px;
+        top: -60px;
+        z-index: 2000;
+        padding: 12px 18px;
+        background: #16a34a;
+        color: #fff;
+        font-weight: 600;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: top 0.2s;
+      }
+      .skip-link:focus {
+        top: 12px;
+      }
+
+      /* visible outline for keyboard users */
+      a:focus-visible,
+      button:focus-visible {
+        outline: 3px solid #f5a623;
+        outline-offset: 3px;
+      }
+
+      /* respect "reduce motion" device setting */
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      /* ===== #5 BIGGER TOUCH TARGETS (44px minimum) ===== */
+      .login-btn,
+      .login-btn.small {
+        min-height: 44px;
+        min-width: 44px;
+        padding-left: 20px;
+        padding-right: 20px;
+        cursor: pointer;
+      }
+      .carousel-arrow {
+        min-width: 48px;
+        min-height: 48px;
+        cursor: pointer;
+      }
+      .mnav-item,
+      .mnav-fab {
+        min-width: 48px;
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .nav-links a,
+      .footer-links a,
+      .about-teaser-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+      /* dots stay small visually but get a large tap area */
+      button.dot {
+        border: 0;
+        padding: 0;
+        position: relative;
+        cursor: pointer;
+      }
+      button.dot::after {
+        content: "";
+        position: absolute;
+        inset: -14px;
+      }
+
       *, *::before, *::after {
         box-sizing: border-box;
       }
@@ -113,8 +196,10 @@
   </head>
 
   <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
     <!-- NAVBAR -->
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Main navigation">
       <div class="nav-logo">
         <img src="img/cclogo.png" alt="PLMUN Logo" />
       </div>
@@ -135,36 +220,36 @@
     </nav>
 
     <!-- FLOATING MOBILE BOTTOM NAVBAR -->
-    <nav class="mobile-navbar" id="mobileNavbar">
-      <a href="#home" class="mnav-item active">
-        <svg viewBox="0 0 24 24">
+    <nav class="mobile-navbar" id="mobileNavbar" aria-label="Mobile navigation">
+      <a href="#home" class="mnav-item active" aria-label="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M3 11.5 12 4l9 7.5" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M5.5 10v9a1 1 0 0 0 1 1H9v-5.5a1.5 1.5 0 0 1 1.5-1.5h3a1.5 1.5 0 0 1 1.5 1.5V20h2.5a1 1 0 0 0 1-1v-9" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </a>
 
-      <a href="feed.php" class="mnav-item">
-        <svg viewBox="0 0 24 24">
+      <a href="feed.php" class="mnav-item" aria-label="Feed">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <rect x="3.5" y="5" width="17" height="16" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M8 3v4M16 3v4M3.5 10h17" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </a>
 
       <a href="signup.php" class="mnav-fab" aria-label="Sign Up">
-        <svg viewBox="0 0 24 24">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M12 5v14M5 12h14" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </a>
 
-      <a href="about.html" class="mnav-item">
-        <svg viewBox="0 0 24 24">
+      <a href="about.html" class="mnav-item" aria-label="About">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <circle cx="11" cy="11" r="7" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M20.5 20.5 16.5 16.5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </a>
 
-      <a href="login.php" class="mnav-item">
-        <svg viewBox="0 0 24 24">
+      <a href="login.php" class="mnav-item" aria-label="Login">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <circle cx="9" cy="8" r="3.2" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M4.5 19c.6-3 2.5-4.6 4.5-4.6S13 16 13.5 19" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M15.5 8h5M15.5 12h5M15.5 16h3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -172,6 +257,7 @@
       </a>
     </nav>
 
+    <main id="main-content" tabindex="-1">
     <!-- HERO -->
     <div class="hero" id="home">
       <div>
@@ -214,7 +300,7 @@
     <div class="info-section alt" id="features">
       <h1>What You Can Do in CampusConnect?</h1>
 
-      <div class="feature-carousel">
+      <div class="feature-carousel" role="region" aria-roledescription="carousel" aria-label="Features">
         <button class="carousel-arrow left" id="prevFeature" aria-label="Previous">&#10094;</button>
 
         <div class="feature-track-wrapper">
@@ -249,7 +335,7 @@
         <button class="carousel-arrow right" id="nextFeature" aria-label="Next">&#10095;</button>
       </div>
 
-      <div class="carousel-dots" id="carouselDots"></div>
+      <div class="carousel-dots" id="carouselDots" role="group" aria-label="Choose feature"></div>
     </div>
 
     <!-- CONTACT -->
@@ -261,6 +347,8 @@
         <li>Email: <a href="mailto:campusconnect@plmun.edu.ph">campusconnect@gmail.com</a></li>
       </ul>
     </div>
+
+    </main>
 
     <!-- FOOTER -->
     <div class="footer">
@@ -293,7 +381,9 @@
       let currentFeature = 0;
 
       featureCards.forEach((_, i) => {
-        const dot = document.createElement("div");
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.setAttribute("aria-label", "Go to feature " + (i + 1));
         dot.classList.add("dot");
         if (i === 0) dot.classList.add("active");
         dot.addEventListener("click", () => goToFeature(i));
@@ -322,11 +412,20 @@
         updateCarousel();
       });
 
+      // KEYBOARD: left / right arrow keys move the carousel
+      document.addEventListener("keydown", (e) => {
+        const tag = document.activeElement.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        if (e.key === "ArrowRight") document.getElementById("nextFeature").click();
+        if (e.key === "ArrowLeft") document.getElementById("prevFeature").click();
+      });
+
       // MOBILE NAVBAR ACTIVE STATE
       document.querySelectorAll(".mnav-item").forEach((item) => {
         item.addEventListener("click", () => {
-          document.querySelectorAll(".mnav-item").forEach((i) => i.classList.remove("active"));
+          document.querySelectorAll(".mnav-item").forEach((i) => { i.classList.remove("active"); i.removeAttribute("aria-current"); });
           item.classList.add("active");
+          item.setAttribute("aria-current", "page");
         });
       });
     </script>

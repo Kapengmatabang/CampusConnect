@@ -33,7 +33,7 @@ header("Pragma: no-cache");
 
 
 // ============================================================
-// LOCATE auth.php  (FIX for "Failed to open stream" error)
+// LOCATE auth.php
 // Tries every common location instead of assuming one.
 // ============================================================
 $authCandidates = [
@@ -484,7 +484,7 @@ $pendingCount = $stats['pending'];
         } catch (e) {}
     </script>
 
-    <!-- RESPONSIVE SAFETY FIXES -->
+    <!-- RESPONSIVE SAFETY FIXES + MOBILE ADMIN LAYOUT -->
     <style>
         *, *::before, *::after { box-sizing: border-box; }
 
@@ -501,6 +501,124 @@ $pendingCount = $stats['pending'];
             max-height: 90vh;
             overflow-y: auto;
         }
+
+        /* ===== MOBILE ADMIN LAYOUT ===== */
+        .mobile-topbar,
+        .sidebar-overlay { display: none; }
+
+        @media (max-width: 900px) {
+
+            .mobile-topbar {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                position: sticky;
+                top: 0;
+                z-index: 1000;
+                padding: 14px 16px;
+                background: #1e2638;
+                border-bottom: 1px solid rgba(255, 255, 255, .08);
+            }
+            html.light .mobile-topbar {
+                background: #ffffff;
+                border-bottom-color: rgba(0, 0, 0, .08);
+            }
+
+            .mobile-title {
+                flex: 1;
+                font-size: 22px;
+                font-weight: 700;
+                color: #fff;
+            }
+            html.light .mobile-title { color: #111; }
+
+            .mobile-theme-btn,
+            .hamburger {
+                border: 1px solid rgba(255, 255, 255, .15);
+                background: rgba(255, 255, 255, .06);
+                color: #fff;
+                cursor: pointer;
+            }
+            html.light .mobile-theme-btn,
+            html.light .hamburger {
+                color: #111;
+                border-color: rgba(0, 0, 0, .15);
+                background: rgba(0, 0, 0, .04);
+            }
+
+            .mobile-theme-btn {
+                padding: 10px 16px;
+                border-radius: 999px;
+                font-size: 14px;
+            }
+
+            .hamburger {
+                width: 44px;
+                height: 44px;
+                border-radius: 12px;
+                font-size: 22px;
+                line-height: 1;
+            }
+
+            /* Sidebar becomes a slide-in drawer */
+            .sidebar {
+                position: fixed !important;
+                top: 0;
+                left: 0;
+                height: 100% !important;
+                width: 270px !important;
+                max-width: 82%;
+                overflow-y: auto;
+                transform: translateX(-100%);
+                transition: transform .25s ease;
+                z-index: 1200;
+            }
+            .sidebar.open { transform: translateX(0); }
+
+            /* The top bar already has a theme button */
+            .sidebar .theme-toggle { display: none !important; }
+
+            .sidebar-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, .55);
+                z-index: 1100;
+            }
+            .sidebar-overlay.show { display: block; }
+
+            /* Content fills the whole screen */
+            .main {
+                margin-left: 0 !important;
+                width: 100% !important;
+                padding: 16px !important;
+            }
+
+            .cards {
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .org-grid {
+                display: grid !important;
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 12px;
+            }
+
+            .notification-card {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .section-header {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .cards { grid-template-columns: 1fr; }
+        }
     </style>
 
 </head>
@@ -508,9 +626,21 @@ $pendingCount = $stats['pending'];
 <body>
 
 
+<!-- MOBILE TOP BAR (only visible on screens 900px and smaller) -->
+
+<div class="mobile-topbar">
+    <span class="mobile-title">Admin</span>
+    <button type="button" class="mobile-theme-btn" id="mobileThemeBtn">Dark Mode</button>
+    <button type="button" class="hamburger" id="menuBtn"
+            aria-label="Open menu" aria-expanded="false">&#9776;</button>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+
 <!-- SIDEBAR -->
 
-<div class="sidebar">
+<div class="sidebar" id="sidebar">
 
     <h2>Admin</h2>
 
@@ -900,6 +1030,35 @@ function closeOrgModal() {
 }
 
 
+/* ---------- MOBILE MENU ---------- */
+
+const sidebar        = document.getElementById("sidebar");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
+const menuBtn        = document.getElementById("menuBtn");
+const mobileThemeBtn = document.getElementById("mobileThemeBtn");
+
+function toggleMenu(open) {
+    sidebar.classList.toggle("open", open);
+    sidebarOverlay.classList.toggle("show", open);
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+menuBtn.addEventListener("click", function () {
+    toggleMenu(!sidebar.classList.contains("open"));
+});
+
+sidebarOverlay.addEventListener("click", function () {
+    toggleMenu(false);
+});
+
+// Close the menu after tapping a link
+sidebar.querySelectorAll("a").forEach(function (a) {
+    a.addEventListener("click", function () {
+        toggleMenu(false);
+    });
+});
+
+
 /* ---------- THEME ---------- */
 
 const root        = document.documentElement;
@@ -910,12 +1069,14 @@ const themeLabel  = document.getElementById("themeLabel");
 function applyTheme(theme) {
     if (theme === "light") {
         root.classList.add("light");
-        themeIcon.textContent = "";
+        themeIcon.textContent = "☀️";
         themeLabel.textContent = "Light Mode";
+        mobileThemeBtn.textContent = "Light Mode";
     } else {
         root.classList.remove("light");
-        themeIcon.textContent = "";
+        themeIcon.textContent = "🌙";
         themeLabel.textContent = "Dark Mode";
+        mobileThemeBtn.textContent = "Dark Mode";
     }
 }
 
@@ -927,13 +1088,16 @@ try {
 
 applyTheme(savedTheme);
 
-themeToggle.addEventListener("click", () => {
+function toggleTheme() {
     const newTheme = root.classList.contains("light") ? "dark" : "light";
     applyTheme(newTheme);
     try {
         localStorage.setItem("cc_admin_theme", newTheme);
     } catch (e) {}
-});
+}
+
+themeToggle.addEventListener("click", toggleTheme);
+mobileThemeBtn.addEventListener("click", toggleTheme);
 
 
 /* ---------- CLOSE MODALS ---------- */
@@ -951,6 +1115,7 @@ document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
         closeOrgModal();
         closePostModal();
+        toggleMenu(false);
     }
 });
 
