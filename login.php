@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
 error_reporting(E_ALL);
 
 // Prevent the browser (bfcache) from ever serving a stale/cached copy
@@ -12,9 +12,41 @@ header("Pragma: no-cache");
 
 // DATABASE
 require __DIR__ . '/db.php';
+require_once __DIR__ . '/includes/otp.php';   // email code (2FA) helpers
 if ($conn->connect_error) die("DB failed");
 $error = "";
 $submitted = false;
+
+// Starts the real admin session. Runs ONLY after the password AND the
+// emailed code were both correct.
+function finish_admin_login($admin) {
+    $_SESSION['user'] = $admin['id'];
+    $_SESSION['usertype'] = 'admin';
+    $_SESSION['username'] = $admin['username'];
+
+    // org_id is NULL for the super admin (sees everything),
+    // or a specific organization's id for a scoped org admin.
+    $_SESSION['org_id'] = $admin['org_id'];
+
+    if (empty($admin['org_id'])) {
+        header("Location: admin/dashboard.php");
+    } else {
+        header("Location: admin/org_dashboard.php");
+    }
+    exit();
+}
+
+// Coming back from admin/verify_otp.php with a correct code
+if (!empty($_SESSION['otp_passed'])) {
+    $aid = (int)$_SESSION['otp_passed'];
+    unset($_SESSION['otp_passed']);
+    $s = $conn->prepare("SELECT * FROM admins WHERE id=?");
+    $s->bind_param("i", $aid);
+    $s->execute();
+    $adm = $s->get_result()->fetch_assoc();
+    $s->close();
+    if ($adm) finish_admin_login($adm);
+}
 
 // LOGIN
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -35,28 +67,23 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         if ($adminMatch) {
             // Username matched an admin account — from here on, this IS
             // an admin login attempt, so we never fall through to the
-            // student check below (that used to produce a confusing
-            // "Account not found" for an admin who just mistyped their
-            // password).
+            // student check below.
             if (password_verify($password, $adminMatch['password'])) {
-                $_SESSION['user'] = $adminMatch['id'];
-                $_SESSION['usertype'] = 'admin';
-                $_SESSION['username'] = $adminMatch['username'];
 
-                // org_id is NULL for the super admin (sees everything),
-                // or a specific organization's id for a scoped org admin
-                // (e.g. USC.campcon@gmail.com only sees USC's data).
-                $_SESSION['org_id'] = $adminMatch['org_id'];
-
-                // Super admin lands on the full Dashboard. Org admins have
-                // no access to Dashboard/Reports at all, so they go
-                // straight to their actual home page: Applications.
-                if (empty($adminMatch['org_id'])) {
-                    header("Location: admin/dashboard.php");
+                // Password is right, but the admin is NOT logged in yet.
+                // First we email a 6-digit code (2FA).
+                $adminEmail = $adminMatch['email'] ?? '';
+                if ($adminEmail === '') {
+                    $error = "This admin account has no email yet. Ask the Main Admin to add one.";
                 } else {
-                    header("Location: admin/org_dashboard.php");
+                    $otpId = otp_start($conn, 'login', $adminEmail, (int)$adminMatch['id']);
+                    if ($otpId) {
+                        $_SESSION['otp'] = ['id' => $otpId, 'purpose' => 'login'];
+                        header("Location: admin/verify_otp.php");
+                        exit();
+                    }
+                    $error = "Could not send the code. Wait a minute and try again.";
                 }
-                exit();
             } else {
                 $error = "Wrong password.";
             }
@@ -90,13 +117,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     // ============ POST/REDIRECT/GET ============
-    // Every login failure above ends up here with $error set. Instead of
-    // rendering the error directly from this POST request, we stash it
-    // in a one-time session flash and redirect to a plain GET request.
-    // Fixes: refreshing the error page used to trigger the browser's
-    // "Confirm Form Resubmission" prompt (and if dismissed, looked like
-    // the page just didn't reload). Now the error page is a normal GET,
-    // so refresh just cleanly reloads a blank login form as expected.
+    // Stash the error in a one-time session flash and redirect to a
+    // plain GET so refreshing never triggers "Confirm Form Resubmission".
     if ($error) {
         $_SESSION['login_error'] = $error;
         header("Location: login.php");
@@ -302,7 +324,8 @@ Don't have an account? <a href="signup.php">Sign Up</a>
 </p>
 
 <p style="margin-top:8px; font-size:12px; color:#9ca3af; display:none;" id="adminSignupLine">
-Main Admin? <a href="admin_signup.php">Register here</a>
+Main Admin? <a href="admin_signup.php">Register here</a><br>
+Forgot your password? <a href="admin/forgot_password.php">Reset it</a>
 </p>
 
 </form>
@@ -319,18 +342,11 @@ document.querySelector("form").addEventListener("submit", function(){
     document.getElementById("loginBtn").value = "Logging in...";
 });
 
-// BACK BUTTON: the anchor already has href="index.html", so the
-// default click behavior always works. We only intervene when we're
-// confident window.history.back() will land somewhere useful — i.e.
-// the previous entry in THIS TAB's history is a page on our own site.
-// Otherwise we don't call preventDefault() at all, so the plain href
-// navigation just runs normally instead of silently doing nothing.
+// BACK BUTTON: only intervene when window.history.back() will land
+// somewhere useful on our own site; otherwise the plain href runs.
 document.getElementById("backBtn")?.addEventListener("click", function (e) {
     <?php if (($_GET['action'] ?? '') === 'logout'): ?>
-    // We just logged out. "Back" in browser history only leads to a
-    // session-protected page (dashboard, etc.) that will immediately
-    // redirect here anyway — or worse, get served from bfcache looking
-    // briefly logged-in. Always send Back to index.html instead.
+    // We just logged out: always send Back to index.html instead.
     return;
     <?php endif; ?>
 
@@ -342,7 +358,6 @@ document.getElementById("backBtn")?.addEventListener("click", function (e) {
         e.preventDefault();
         window.history.back();
     }
-    // else: let the browser follow href="index.html" normally.
 });
 
 // LOGIN MODE SWITCH (Student / Admin)
