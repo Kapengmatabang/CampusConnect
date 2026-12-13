@@ -4,12 +4,10 @@ use PHPMailer\PHPMailer\Exception;
 
 require __DIR__ . '/vendor/autoload.php';
 
-// ====== CONFIG (edit these) ======
 define('SMTP_USER', 'campusconnect.plmun@gmail.com');
-define('SMTP_PASS', 'ogcvxwzsbcfyjgzo');   // spaces are removed automatically
+define('SMTP_PASS', 'ogcvxwzsbcfyjgzo');   
 define('SMTP_FROM_NAME', 'CampusConnect Admin');
 define('MAIL_LOG', __DIR__ . '/mail_log.txt');
-// =================================
 
 function mailLog($line) {
     @file_put_contents(MAIL_LOG, '[' . date('Y-m-d H:i:s') . '] ' . $line . PHP_EOL, FILE_APPEND);
@@ -44,7 +42,6 @@ function sendMail($toEmail, $toName, $subject, $body) {
         $mail->CharSet    = 'UTF-8';
         $mail->Timeout    = 20;
 
-        // Local XAMPP certificate fix (remove when you go live)
         $mail->SMTPOptions = [
             'ssl' => [
                 'verify_peer'       => false,
@@ -75,10 +72,6 @@ function sendMail($toEmail, $toName, $subject, $body) {
     }
 }
 
-/**
- * Ready-made decision email.
- * $status: 'Accepted' or 'Rejected' (anything else is sent as a status update)
- */
 function sendDecisionEmail($toEmail, $toName, $orgName, $role, $status, $remarks = '') {
     $n = htmlspecialchars($toName);
     $o = htmlspecialchars($orgName);

@@ -70,8 +70,7 @@ if (!$closed && $_SERVER['REQUEST_METHOD'] === 'POST') {
     </form>
     <?php endif; ?>
 
-    <p class="login-line">Already have an account? <a href="login.php">Login</a></p>
-    <a href="signup.php" class="btn-switch">Switch to Student Registration</a>
+    <p class="login-line">Already have an account? <a href="admin/login.php">Login</a></p>
 </div>
 </body>
 </html>

@@ -1,17 +1,12 @@
 <?php
 
-// ============================================================
-// SETTINGS
-// Set DEBUG to true ONLY while fixing problems.
-// Set it back to false when everything works.
-// ============================================================
 define('DEBUG', true);
 
 ini_set('display_errors', DEBUG ? 1 : 0);
 ini_set('log_errors', 1);
 error_reporting(E_ALL);
 
-// Make mysqli throw exceptions so we can catch them
+//mysqli throw and catch exceptions
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 // Any uncaught error shows a readable message instead of a blank HTTP 500
@@ -32,10 +27,9 @@ header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Pragma: no-cache");
 
 
-// ============================================================
+
 // LOCATE auth.php
-// Tries every common location instead of assuming one.
-// ============================================================
+
 $authCandidates = [
     __DIR__ . '/auth.php',
     __DIR__ . '/admin/auth.php',
@@ -61,8 +55,6 @@ if ($authFile === null) {
 }
 
 require $authFile;
-// sets $conn, $scopedOrgId, $isSuperAdmin;
-// redirects if not logged in as admin
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -72,11 +64,6 @@ if (session_status() === PHP_SESSION_NONE) {
 redirectIfNotSuperAdmin($isSuperAdmin, 'org_dashboard.php');
 
 
-// ============================================================
-// PATHS
-// If this file is inside an "admin" folder, assets are one level up.
-// If it is in the project root, assets are in the same folder.
-// ============================================================
 $base       = (basename(__DIR__) === 'admin') ? '../' : '';
 $uploadsDir = __DIR__ . '/' . $base . 'uploads';
 $selfUrl    = basename($_SERVER['SCRIPT_NAME']);
@@ -102,16 +89,6 @@ if (!empty($_SESSION['flash_success'])) {
 }
 
 
-/* =========================================================
-   HELPERS
-========================================================= */
-
-/**
- * Safely saves an uploaded image.
- * Returns:  ''      -> no file was chosen
- *           string  -> the new file name (saved in $targetDir)
- *           false   -> the file was rejected (wrong type / too big / failed)
- */
 function saveUploadedImage(array $file, string $targetDir)
 {
     if (empty($file['name'])) {
@@ -122,7 +99,7 @@ function saveUploadedImage(array $file, string $targetDir)
         return false;
     }
 
-    // Max 5 MB
+    // Max file is 5 MB only
     if (($file['size'] ?? 0) > 5 * 1024 * 1024) {
         return false;
     }
@@ -134,7 +111,7 @@ function saveUploadedImage(array $file, string $targetDir)
         return false;
     }
 
-    // Must really be an image (blocks renamed .php files)
+    // image only 
     if (@getimagesize($file['tmp_name']) === false) {
         return false;
     }
@@ -155,9 +132,7 @@ function saveUploadedImage(array $file, string $targetDir)
 $imageErrorMsg = "Image must be a JPG, PNG, GIF or WEBP file under 5 MB.";
 
 
-/* =========================================================
-   CSRF PROTECTION
-========================================================= */
+/*CSRF PROTECTION*/
 
 if (empty($_SESSION['csrf'])) {
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
@@ -176,9 +151,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 
-/* =========================================================
-   CREATE POST
-========================================================= */
+/*FOR CREATING POSTS*/
 
 if ($csrfOk && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_post'])) {
 
@@ -220,9 +193,7 @@ if ($csrfOk && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_pos
 }
 
 
-/* =========================================================
-   DELETE POST
-========================================================= */
+/*FOR DELETING POSTS*/
 
 if ($csrfOk && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_post'])) {
 
@@ -253,9 +224,7 @@ if ($csrfOk && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_pos
 }
 
 
-/* =========================================================
-   ADD ORGANIZATION
-========================================================= */
+/*ADDING ORGANIZATION*/
 
 if ($csrfOk && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_org'])) {
 
@@ -326,9 +295,7 @@ if ($csrfOk && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_org'])
 }
 
 
-/* =========================================================
-   EDIT ORGANIZATION
-========================================================= */
+/*EDIT ORGANIZATIONS*/
 
 if ($csrfOk && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_org'])) {
 
@@ -350,7 +317,6 @@ if ($csrfOk && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_org']
 
     } else {
 
-        // Only update image when a new file is uploaded.
         $fileName = saveUploadedImage($_FILES['org_image'] ?? [], $uploadsDir . "/orgs");
 
         if ($fileName === false) {
@@ -425,9 +391,7 @@ if ($csrfOk && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_org']
 }
 
 
-/* =========================================================
-   DASHBOARD DATA
-========================================================= */
+/* DASHBOARD DATA'S*/
 
 $stats = $conn->query("
     SELECT
@@ -560,7 +524,7 @@ $pendingCount = $stats['pending'];
                 line-height: 1;
             }
 
-            /* Sidebar becomes a slide-in drawer */
+            /* Sidebar changes to slide-in drawer */
             .sidebar {
                 position: fixed !important;
                 top: 0;
@@ -575,7 +539,7 @@ $pendingCount = $stats['pending'];
             }
             .sidebar.open { transform: translateX(0); }
 
-            /* The top bar already has a theme button */
+           
             .sidebar .theme-toggle { display: none !important; }
 
             .sidebar-overlay {
@@ -626,7 +590,7 @@ $pendingCount = $stats['pending'];
 <body>
 
 
-<!-- MOBILE TOP BAR (only visible on screens 900px and smaller) -->
+
 
 <div class="mobile-topbar">
     <span class="mobile-title">Admin</span>
@@ -965,7 +929,7 @@ $pendingCount = $stats['pending'];
 
 <script>
 
-/* ---------- POST MODAL ---------- */
+/* POST MODAL*/
 
 function openPostModal() {
     document.getElementById("postModal").style.display = "block";
@@ -976,7 +940,7 @@ function closePostModal() {
 }
 
 
-/* ---------- ORGANIZATION MODAL ---------- */
+/* ORGANIZATION MODAL */
 
 const orgModal               = document.getElementById("orgModal");
 const orgModalTitle          = document.getElementById("orgModalTitle");
@@ -1030,7 +994,7 @@ function closeOrgModal() {
 }
 
 
-/* ---------- MOBILE MENU ---------- */
+/*MOBILE MENU*/
 
 const sidebar        = document.getElementById("sidebar");
 const sidebarOverlay = document.getElementById("sidebarOverlay");
@@ -1051,7 +1015,7 @@ sidebarOverlay.addEventListener("click", function () {
     toggleMenu(false);
 });
 
-// Close the menu after tapping a link
+
 sidebar.querySelectorAll("a").forEach(function (a) {
     a.addEventListener("click", function () {
         toggleMenu(false);
@@ -1059,7 +1023,7 @@ sidebar.querySelectorAll("a").forEach(function (a) {
 });
 
 
-/* ---------- THEME ---------- */
+/* THEME*/
 
 const root        = document.documentElement;
 const themeToggle = document.getElementById("themeToggle");
@@ -1080,7 +1044,7 @@ function applyTheme(theme) {
     }
 }
 
-// Safe even if the browser blocks storage
+
 let savedTheme = "dark";
 try {
     savedTheme = localStorage.getItem("cc_admin_theme") || "dark";
@@ -1100,7 +1064,7 @@ themeToggle.addEventListener("click", toggleTheme);
 mobileThemeBtn.addEventListener("click", toggleTheme);
 
 
-/* ---------- CLOSE MODALS ---------- */
+/*CLOSE MODALS*/
 
 window.addEventListener("click", function (event) {
     if (event.target === orgModal) {

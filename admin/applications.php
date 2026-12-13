@@ -14,15 +14,7 @@ if ($conn->connect_error) die("DB Error");
 $scopedOrgId = $_SESSION['org_id'] ?? null;
 $isSuperAdmin = empty($scopedOrgId);
 
-/*
-|--------------------------------------------------------------------------
-| PENDING APPLICATIONS ONLY
-|--------------------------------------------------------------------------
-| Scoped organization admins only see applicants who applied
-| to their own organization.
-|
-| Super Admin sees all pending applications.
-*/
+/*PENDING APPLICATIONS ONLY */
 
 if ($isSuperAdmin) {
 
@@ -70,11 +62,7 @@ if ($isSuperAdmin) {
     $result = $stmt->get_result();
 }
 
-/*
-|--------------------------------------------------------------------------
-| GROUP BY COURSE
-|--------------------------------------------------------------------------
-*/
+/*GROUP BY COURSE*/
 
 $byCourse = [];
 
@@ -306,9 +294,7 @@ ksort($byCourse);
 </div>
 
 
-<!-- =========================================================
-     FILE PREVIEW MODAL
-========================================================= -->
+<!--FILE PREVIEW MODAL-->
 
 <div id="fileModal" class="modal">
 
@@ -405,9 +391,7 @@ ksort($byCourse);
 </div>
 
 
-<!-- =========================================================
-     SET INTERVIEW MODAL
-========================================================= -->
+<!--SET INTERVIEW MODAL-->
 
 <div id="interviewModal" class="modal">
 
@@ -481,9 +465,7 @@ ksort($byCourse);
 let currentFileAppId = null;
 
 
-/* =========================================================
-   FILE MODAL
-========================================================= */
+/*FILE MODAL*/
 
 function openFileModal(fileUrl, appId) {
 
@@ -559,9 +541,7 @@ function proceedToInterview() {
 }
 
 
-/* =========================================================
-   INTERVIEW MODAL
-========================================================= */
+/*INTERVIEW MODAL*/
 
 function openInterviewModal(id) {
 
@@ -579,9 +559,7 @@ function closeInterviewModal() {
 }
 
 
-/* =========================================================
-   THEME
-========================================================= */
+/*THEME*/
 
 const root =
     document.documentElement;
@@ -644,9 +622,7 @@ themeToggle.addEventListener("click", () => {
 });
 
 
-/* =========================================================
-   CLOSE MODALS WHEN CLICKING OUTSIDE
-========================================================= */
+/*CLOSE MODALS WHEN CLICKING OUTSIDE */
 
 window.addEventListener("click", function(event) {
 
@@ -669,9 +645,7 @@ window.addEventListener("click", function(event) {
 });
 
 
-/* =========================================================
-   ESC KEY
-========================================================= */
+/*ESC KEY */
 
 document.addEventListener("keydown", function(event) {
 

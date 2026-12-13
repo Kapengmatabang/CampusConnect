@@ -1,13 +1,12 @@
-<?php
-require 'auth.php'; // sets $conn, $scopedOrgId, $isSuperAdmin; redirects if not logged in as admin
 
-// Reports is a system-wide analytics view — Main Admin only.
+<?php
+require 'auth.php';
+
 redirectIfNotSuperAdmin($isSuperAdmin, 'org_dashboard.php');
 
-// ================= OVERVIEW STATS =================
 $totalStudents = $conn->query("SELECT COUNT(*) c FROM students")->fetch_assoc()['c'];
-$totalOrgs     = $conn->query("SELECT COUNT(*) c FROM organizations")->fetch_assoc()['c'];
-$totalPosts    = $conn->query("SELECT COUNT(*) c FROM posts")->fetch_assoc()['c'];
+$totalOrgs = $conn->query("SELECT COUNT(*) c FROM organizations")->fetch_assoc()['c'];
+$totalPosts = $conn->query("SELECT COUNT(*) c FROM posts")->fetch_assoc()['c'];
 
 $appStats = $conn->query("
     SELECT
@@ -19,7 +18,6 @@ $appStats = $conn->query("
     FROM applications
 ")->fetch_assoc();
 
-// ================= APPLICATIONS BY ORGANIZATION =================
 $byOrg = $conn->query("
     SELECT o.org_name,
     COUNT(a.application_id) total,
@@ -34,14 +32,15 @@ $byOrg = $conn->query("
     ORDER BY total DESC
     LIMIT 10
 ");
+
 $orgRows = [];
 $maxOrgTotal = 1;
+
 while ($r = $byOrg->fetch_assoc()) {
     $orgRows[] = $r;
     if ($r['total'] > $maxOrgTotal) $maxOrgTotal = $r['total'];
 }
 
-// ================= APPLICATIONS BY COURSE =================
 $byCourse = $conn->query("
     SELECT COALESCE(NULLIF(a.course,''), s.course, 'Unspecified') AS course, COUNT(*) total
     FROM applications a
@@ -49,14 +48,15 @@ $byCourse = $conn->query("
     GROUP BY course
     ORDER BY total DESC
 ");
+
 $courseRows = [];
 $maxCourseTotal = 1;
+
 while ($r = $byCourse->fetch_assoc()) {
     $courseRows[] = $r;
     if ($r['total'] > $maxCourseTotal) $maxCourseTotal = $r['total'];
 }
 
-// ================= MONTHLY APPLICATION TREND (last 6 months) =================
 $trend = $conn->query("
     SELECT DATE_FORMAT(applied_at, '%Y-%m') ym, COUNT(*) c
     FROM applications
@@ -64,14 +64,15 @@ $trend = $conn->query("
     GROUP BY ym
     ORDER BY ym ASC
 ");
+
 $trendRows = [];
 $maxTrend = 1;
+
 while ($r = $trend->fetch_assoc()) {
     $trendRows[] = $r;
     if ($r['c'] > $maxTrend) $maxTrend = $r['c'];
 }
 
-// ================= INTERVIEW OUTCOMES =================
 $outcomes = $conn->query("
     SELECT
     SUM(status='Approved' AND interview_date IS NOT NULL) accepted,
@@ -86,7 +87,6 @@ $outcomes = $conn->query("
 
 <head>
     <title>Reports</title>
-
     <link rel="stylesheet" href="../css/admin/reports.css">
 </head>
 
@@ -101,7 +101,6 @@ $outcomes = $conn->query("
             <span id="themeIcon"></span>
             <span id="themeLabel">Dark Mode</span>
         </span>
-
         <span>Tap to switch</span>
     </div>
 
@@ -116,7 +115,6 @@ $outcomes = $conn->query("
 
 </div>
 
-
 <div class="main">
 
     <h2>Reports</h2>
@@ -124,9 +122,6 @@ $outcomes = $conn->query("
     <p class="page-description">
         A snapshot of applications, organizations, and activity across CampusConnect.
     </p>
-
-
-    <!-- OVERVIEW STATS -->
 
     <div class="cards">
 
@@ -160,7 +155,6 @@ $outcomes = $conn->query("
 
     </div>
 
-
     <div class="cards secondary-cards">
 
         <div class="card">
@@ -186,9 +180,6 @@ $outcomes = $conn->query("
 
     </div>
 
-
-    <!-- INTERVIEW OUTCOMES -->
-
     <div class="section">
 
         <div class="section-heading">
@@ -200,41 +191,30 @@ $outcomes = $conn->query("
             <div class="outcome-cards">
 
                 <div class="outcome-card">
-
                     <span class="num accepted">
                         <?= (int)($outcomes['accepted'] ?? 0) ?>
                     </span>
-
                     <span class="label">
                         Accepted after interview
                     </span>
-
                 </div>
 
-
                 <div class="outcome-card">
-
                     <span class="num rejected">
                         <?= (int)($outcomes['rejected_after_interview'] ?? 0) ?>
                     </span>
-
                     <span class="label">
                         Rejected after interview
                     </span>
-
                 </div>
 
-
                 <div class="outcome-card">
-
                     <span class="num rejected-before">
                         <?= (int)($outcomes['rejected_before_interview'] ?? 0) ?>
                     </span>
-
                     <span class="label">
                         Rejected before interview
                     </span>
-
                 </div>
 
             </div>
@@ -243,13 +223,7 @@ $outcomes = $conn->query("
 
     </div>
 
-
-    <!-- TWO COLUMN: BY ORG + BY COURSE -->
-
     <div class="section grid-2">
-
-
-        <!-- TOP ORGANIZATIONS -->
 
         <div>
 
@@ -283,52 +257,37 @@ $outcomes = $conn->query("
 
                             </div>
 
-
                             <div class="bar-track">
-
                                 <div
                                     class="bar-fill"
                                     style="width:<?= round(($r['total'] / $maxOrgTotal) * 100) ?>%;">
                                 </div>
-
                             </div>
-
 
                             <div class="chip-row">
 
                                 <?php if ($r['approved'] > 0): ?>
-
                                     <span class="chip approved">
                                         <?= $r['approved'] ?> approved
                                     </span>
-
                                 <?php endif; ?>
 
-
                                 <?php if ($r['interview'] > 0): ?>
-
                                     <span class="chip interview">
                                         <?= $r['interview'] ?> interview
                                     </span>
-
                                 <?php endif; ?>
 
-
                                 <?php if ($r['pending'] > 0): ?>
-
                                     <span class="chip pending">
                                         <?= $r['pending'] ?> pending
                                     </span>
-
                                 <?php endif; ?>
 
-
                                 <?php if ($r['rejected'] > 0): ?>
-
                                     <span class="chip rejected">
                                         <?= $r['rejected'] ?> rejected
                                     </span>
-
                                 <?php endif; ?>
 
                             </div>
@@ -342,9 +301,6 @@ $outcomes = $conn->query("
             </div>
 
         </div>
-
-
-        <!-- APPLICATIONS BY COURSE -->
 
         <div>
 
@@ -378,14 +334,11 @@ $outcomes = $conn->query("
 
                             </div>
 
-
                             <div class="bar-track">
-
                                 <div
                                     class="bar-fill course"
                                     style="width:<?= round(($r['total'] / $maxCourseTotal) * 100) ?>%;">
                                 </div>
-
                             </div>
 
                         </div>
@@ -400,9 +353,6 @@ $outcomes = $conn->query("
 
     </div>
 
-
-    <!-- MONTHLY TREND -->
-
     <div class="section">
 
         <div class="section-heading">
@@ -414,7 +364,6 @@ $outcomes = $conn->query("
             </span>
 
         </div>
-
 
         <div class="panel">
 
@@ -442,14 +391,11 @@ $outcomes = $conn->query("
 
                         </div>
 
-
                         <div class="bar-track">
-
                             <div
                                 class="bar-fill trend"
                                 style="width:<?= round(($r['c'] / $maxTrend) * 100) ?>%;">
                             </div>
-
                         </div>
 
                     </div>
@@ -464,64 +410,43 @@ $outcomes = $conn->query("
 
 </div>
 
-
 <script>
-
-// ============ THEME TOGGLE ============
 
 const root = document.documentElement;
 
-const themeToggle =
-    document.getElementById("themeToggle");
-
-const themeIcon =
-    document.getElementById("themeIcon");
-
-const themeLabel =
-    document.getElementById("themeLabel");
-
+const themeToggle = document.getElementById("themeToggle");
+const themeIcon = document.getElementById("themeIcon");
+const themeLabel = document.getElementById("themeLabel");
 
 function applyTheme(theme) {
 
     if (theme === "light") {
 
         root.classList.add("light");
-
         themeIcon.textContent = "";
-
         themeLabel.textContent = "Light Mode";
 
     } else {
 
         root.classList.remove("light");
-
         themeIcon.textContent = "";
-
         themeLabel.textContent = "Dark Mode";
+
     }
 }
 
-
-const savedTheme =
-    localStorage.getItem("cc_admin_theme") || "dark";
+const savedTheme = localStorage.getItem("cc_admin_theme") || "dark";
 
 applyTheme(savedTheme);
 
-
 themeToggle.addEventListener("click", () => {
 
-    const isLight =
-        root.classList.contains("light");
-
-    const newTheme =
-        isLight ? "dark" : "light";
+    const isLight = root.classList.contains("light");
+    const newTheme = isLight ? "dark" : "light";
 
     applyTheme(newTheme);
 
-    localStorage.setItem(
-        "cc_admin_theme",
-        newTheme
-    );
+    localStorage.setItem("cc_admin_theme", newTheme);
 
 });
 

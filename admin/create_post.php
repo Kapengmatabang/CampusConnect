@@ -15,7 +15,7 @@ $tag = $_POST['tag'] ?? 'latest';
 
 $imageName = null;
 
-// ✅ IMAGE UPLOAD
+//IMAGE UPLOADS
 if (!empty($_FILES['image']['name'])) {
 
     $targetDir = "../uploads/";

@@ -1,4 +1,4 @@
-```php
+
 <?php session_start(); ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -13,7 +13,6 @@
 
 <body>
 
-<!-- NAVBAR -->
 <nav class="navbar">
     <div class="nav-logo">
         <img src="img/cclogo.png" alt="PLMUN Logo">
@@ -47,7 +46,6 @@
     </div>
 </nav>
 
-<!-- FLOATING MOBILE BOTTOM NAVBAR -->
 <nav class="mobile-navbar" id="mobileNavbar">
 
     <a href="index.html" class="mnav-item">
@@ -130,19 +128,15 @@
 
 </nav>
 
-<!-- PAGE HEADER -->
 <div class="page-header">
     <h1>Organization Feed</h1>
     <p>Updates, announcements, and events from all campus organizations.</p>
 </div>
 
-<!-- MAIN LAYOUT -->
 <div class="feed-layout">
 
-    <!-- SIDEBAR -->
     <aside class="sidebar">
 
-        <!-- FILTER CARD -->
         <div class="card">
 
             <h3>Filter by Category</h3>
@@ -175,7 +169,6 @@
 
         <?php if (isset($_SESSION['org_id'])): ?>
 
-        <!-- COMPOSER -->
         <div class="card composer">
 
             <h3>
@@ -252,7 +245,6 @@
 
         <?php else: ?>
 
-        <!-- LOGIN PROMPT -->
         <div class="card">
 
             <h3>Want to post?</h3>
@@ -274,7 +266,6 @@
 
     </aside>
 
-    <!-- FEED -->
     <main>
 
         <div class="timeline" id="feed">
@@ -289,7 +280,6 @@
 
 </div>
 
-<!-- FOOTER -->
 <div class="footer">
     © 2026 PLMUN CampusConnect
 </div>
@@ -298,7 +288,6 @@
 
 let currentTag = "All";
 
-/* LOAD POSTS */
 function loadPosts() {
 
     fetch(
@@ -325,8 +314,6 @@ function loadPosts() {
     });
 }
 
-
-/* FILTER BUTTONS */
 document.querySelectorAll(".filter-btn").forEach(btn => {
 
     btn.addEventListener("click", () => {
@@ -345,8 +332,6 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
 
 });
 
-
-/* FILE NAME PREVIEW */
 const imageInput =
     document.getElementById("imageInput");
 
@@ -366,8 +351,6 @@ if (imageInput) {
 
 }
 
-
-/* SUBMIT NEW POST */
 const postForm =
     document.getElementById("postForm");
 
@@ -389,7 +372,6 @@ if (postForm) {
         msg.textContent = "";
         msg.className = "composer-msg";
 
-
         fetch("insert_post.php", {
 
             method: "POST",
@@ -404,7 +386,6 @@ if (postForm) {
 
             submitBtn.disabled = false;
             submitBtn.textContent = "Post Update";
-
 
             if (data.success) {
 
@@ -445,16 +426,11 @@ if (postForm) {
 
 }
 
-
-/* INITIAL LOAD */
 loadPosts();
 
-
-/* AUTO REFRESH */
 setInterval(loadPosts, 8000);
 
 </script>
 
 </body>
 </html>
-```

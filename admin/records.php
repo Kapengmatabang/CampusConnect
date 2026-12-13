@@ -1,7 +1,5 @@
 <?php
-require 'auth.php'; // sets $conn, $scopedOrgId, $isSuperAdmin; redirects if not logged in as admin
-
-// Optional status filter via ?status=Pending / Interview / Approved / Rejected / All
+require 'auth.php';
 $statusFilter = $_GET['status'] ?? 'All';
 $validStatuses = ['All', 'Pending', 'Interview', 'Approved', 'Rejected'];
 if (!in_array($statusFilter, $validStatuses, true)) $statusFilter = 'All';
@@ -37,7 +35,6 @@ if ($types) {
 $stmt->execute();
 $records = $stmt->get_result();
 
-// Counts for the filter tabs (respecting org scope, not status filter)
 $countSql = "
     SELECT
     COUNT(*) total,
@@ -300,7 +297,6 @@ if (!$isSuperAdmin) {
 </div>
 
 
-<!-- FILE PREVIEW MODAL -->
 
 <div id="fileModal" class="modal">
 
@@ -410,7 +406,6 @@ function closeFileModal() {
 }
 
 
-// ============ THEME TOGGLE ============
 
 const root = document.documentElement;
 

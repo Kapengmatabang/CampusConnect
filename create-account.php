@@ -1,13 +1,14 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="css/animations.css">  
-    <link rel="stylesheet" href="css/main.css">  
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/signup.css">
-        
+
     <title>Create Student Account</title>
 
     <style>
@@ -34,23 +35,20 @@ $error = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    // Pull data from previous signup step
     $fname      = $_SESSION['student']['fname'];
     $lname      = $_SESSION['student']['lname'];
     $email      = $_SESSION['student']['email'];
     $student_id = $_SESSION['student']['student_id'];
     $dob        = $_SESSION['student']['dob'];
 
-    // New password fields
     $password   = trim($_POST['newpassword']);
     $cpassword  = trim($_POST['cpassword']);
-    $tele       = trim($_POST['tele']); // phone number
+    $tele       = trim($_POST['tele']);
 
     if ($password !== $cpassword) {
         $error = "<label class='form-label' style='color:red;'>Password confirmation does not match!</label>";
     } else {
 
-        // Check if student ID already exists
         $check = $database->prepare("SELECT * FROM patient WHERE student_id = ?");
         $check->bind_param("s", $student_id);
         $check->execute();
@@ -61,7 +59,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         } else {
 
-            // Insert record (medical fields empty)
             $stmt = $database->prepare("
                 INSERT INTO patient (student_id, password, medical_record, record_date, record_time)
                 VALUES (?, ?, NULL, NULL, NULL)
@@ -70,7 +67,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $stmt->execute();
             $stmt->close();
 
-            // Redirect to login after successful signup
             header("Location: login.php?registered=1");
             exit;
         }

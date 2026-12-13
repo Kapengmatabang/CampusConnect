@@ -1,13 +1,4 @@
 <?php
-// ============================================================
-// Central RBAC helper for the admin panel.
-// Roles:
-//   Super Admin  = admins.org_id IS NULL. Full access to everything,
-//                   including creating/removing organization admins.
-//   Org Admin    = admins.org_id = X. Restricted to organization X's
-//                   applications, interviews, and reports only.
-// ============================================================
-
 session_start();
 
 if (!isset($_SESSION['user']) || $_SESSION['usertype'] !== 'admin') {
@@ -21,10 +12,6 @@ if ($conn->connect_error) die("DB Error");
 $scopedOrgId  = $_SESSION['org_id'] ?? null;
 $isSuperAdmin = empty($scopedOrgId);
 
-/**
- * Restrict a page or action to the super admin only.
- * Use for things like managing organization admin accounts.
- */
 function requireSuperAdmin($isSuperAdmin) {
     if (!$isSuperAdmin) {
         http_response_code(403);
@@ -32,11 +19,6 @@ function requireSuperAdmin($isSuperAdmin) {
     }
 }
 
-/**
- * Same idea as requireSuperAdmin(), but for whole pages an org admin
- * should never land on at all (Dashboard, Reports). Instead of a hard
- * 403 wall, this quietly sends them to their actual home page.
- */
 function redirectIfNotSuperAdmin($isSuperAdmin, $redirectTo = 'applications.php') {
     if (!$isSuperAdmin) {
         header("Location: $redirectTo");
@@ -44,16 +26,6 @@ function redirectIfNotSuperAdmin($isSuperAdmin, $redirectTo = 'applications.php'
     }
 }
 
-/**
- * Restrict an action to applications belonging to the logged-in admin's
- * own organization. Call this before approving, rejecting, scheduling
- * an interview for, or otherwise modifying a specific application_id.
- *
- * A scoped org admin who submits an application_id belonging to a
- * different organization (whether by mistake or by tampering with the
- * form) will be blocked here, even though the UI never shows them
- * that ID in the first place.
- */
 function requireOrgAccessToApplication($conn, $applicationId, $scopedOrgId, $isSuperAdmin) {
     if ($isSuperAdmin) return; // super admin can act on any application
 

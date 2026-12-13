@@ -1,0 +1,369 @@
+<?php
+session_start();
+
+ini_set('display_errors', 0);
+error_reporting(E_ALL);
+
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Pragma: no-cache");
+
+require __DIR__ . '/db.php';
+require_once __DIR__ . '/includes/otp.php';   // email code (2FA) helpers
+if ($conn->connect_error) die("DB failed");
+$error = "";
+$submitted = false;
+
+function finish_admin_login($admin) {
+    $_SESSION['user'] = $admin['id'];
+    $_SESSION['usertype'] = 'admin';
+    $_SESSION['username'] = $admin['username'];
+
+    $_SESSION['org_id'] = $admin['org_id'];
+
+    if (empty($admin['org_id'])) {
+        header("Location: admin/dashboard.php");
+    } else {
+        header("Location: admin/org_dashboard.php");
+    }
+    exit();
+}
+
+if (!empty($_SESSION['otp_passed'])) {
+    $aid = (int)$_SESSION['otp_passed'];
+    unset($_SESSION['otp_passed']);
+    $s = $conn->prepare("SELECT * FROM admins WHERE id=?");
+    $s->bind_param("i", $aid);
+    $s->execute();
+    $adm = $s->get_result()->fetch_assoc();
+    $s->close();
+    if ($adm) finish_admin_login($adm);
+}
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $submitted = true;
+    $userid   = trim($_POST['userid'] ?? '');
+    $password = trim($_POST['userpassword'] ?? '');
+    if (empty($userid) || empty($password)) {
+        $error = "Please fill all fields.";
+    } else {
+
+        $stmt = $conn->prepare("SELECT * FROM admins WHERE username=?");
+        $stmt->bind_param("s", $userid);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $adminMatch = ($res->num_rows === 1) ? $res->fetch_assoc() : null;
+        $stmt->close();
+        if ($adminMatch) {
+            if (password_verify($password, $adminMatch['password'])) {
+
+                $adminEmail = $adminMatch['email'] ?? '';
+                if ($adminEmail === '') {
+                    $error = "This admin account has no email yet. Ask the Main Admin to add one.";
+                } else {
+                    $otpId = otp_start($conn, 'login', $adminEmail, (int)$adminMatch['id']);
+                    if ($otpId) {
+                        $_SESSION['otp'] = ['id' => $otpId, 'purpose' => 'login'];
+                        header("Location: admin/verify_otp.php");
+                        exit();
+                    }
+                    $error = "Could not send the code. Wait a minute and try again.";
+                }
+            } else {
+                $error = "Wrong password.";
+            }
+        } else {
+
+            $stmt = $conn->prepare("SELECT * FROM students WHERE student_id=?");
+            $stmt->bind_param("s", $userid);
+            $stmt->execute();
+            $res = $stmt->get_result();
+
+            if ($res->num_rows === 1) {
+                $user = $res->fetch_assoc();
+
+                if ((int)($user['is_activated'] ?? 1) === 0) {
+                    $error = "This account is not activated yet. Use \"Activate your account\" below.";
+                } elseif (password_verify($password, $user['password'])) {
+                    $_SESSION['user'] = $user['student_id'];
+                    $_SESSION['usertype'] = 'student';
+                    $_SESSION['username'] = $user['full_name'];
+
+                    header("Location: student/dashboard.php");
+                    exit();
+                } else {
+                    $error = "Wrong password.";
+                }
+            } else {
+                $error = "Account not found.";
+            }
+
+            $stmt->close();
+        }
+    }
+
+    if ($error) {
+        $_SESSION['login_error'] = $error;
+        header("Location: login.php");
+        exit();
+    }
+}
+
+if (empty($error) && isset($_SESSION['login_error'])) {
+    $error = $_SESSION['login_error'];
+    $submitted = true;
+    unset($_SESSION['login_error']);
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Login</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+
+<link rel="stylesheet" href="css/login.css">
+
+<style>
+@media (max-width: 600px) {
+
+    html, body {
+        min-height: 100vh;
+    }
+
+    body {
+        padding: 70px 16px 30px !important;
+        box-sizing: border-box;
+        display: block !important;
+    }
+
+    .back-btn {
+        font-size: 16px !important;
+        padding: 10px 14px !important;
+    }
+
+    .back-btn svg {
+        width: 20px !important;
+        height: 20px !important;
+    }
+
+    .logo {
+        display: block !important;
+        width: 110px !important;
+        max-width: 40% !important;
+        height: auto !important;
+        margin: 0 auto 16px !important;
+    }
+
+    .container {
+        width: 100% !important;
+        max-width: 480px !important;
+        margin: 0 auto !important;
+        padding: 28px 20px !important;
+        box-sizing: border-box;
+        border-radius: 18px !important;
+    }
+
+    .container h2 {
+        font-size: 28px !important;
+        margin-bottom: 6px !important;
+    }
+
+    .container .sub {
+        font-size: 16px !important;
+        margin-bottom: 20px !important;
+    }
+
+    .alert {
+        font-size: 15px !important;
+        padding: 12px 14px !important;
+    }
+
+    /* Student / Admin switch */
+    .login-mode-switch {
+        width: 100% !important;
+        box-sizing: border-box;
+    }
+
+    .login-mode-switch button {
+        font-size: 16px !important;
+        padding: 13px 10px !important;
+    }
+
+    .login-mode-switch button svg {
+        width: 20px !important;
+        height: 20px !important;
+    }
+
+    .input-group {
+        margin-bottom: 14px !important;
+    }
+
+    .input-group input,
+    input[type="text"],
+    input[type="password"] {
+        width: 100% !important;
+        font-size: 16px !important;      
+        padding: 15px 14px !important;
+        box-sizing: border-box;
+        border-radius: 12px !important;
+    }
+
+    .show-pass {
+        font-size: 15px !important;
+        margin-bottom: 18px !important;
+    }
+
+    .show-pass input[type="checkbox"] {
+        width: 18px !important;
+        height: 18px !important;
+        padding: 0 !important;
+        vertical-align: middle;
+        margin-right: 6px;
+    }
+
+    .login-btn {
+        width: 100% !important;
+        font-size: 18px !important;
+        padding: 16px !important;
+        border-radius: 12px !important;
+    }
+
+    #signupLine,
+    #adminSignupLine {
+        font-size: 15px !important;
+        margin-top: 18px !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<a href="index.html" class="back-btn" id="backBtn">
+    <svg viewBox="0 0 24 24">
+        <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Back
+</a>
+
+<a href="index.html">
+<img src="img/cclogo.png" class="logo" alt="Campus Connect">
+</a>
+
+<div class="container">
+
+<h2>Welcome Back</h2>
+<p class="sub">Login to your account</p>
+
+<?php if (isset($_GET['registered'])): ?>
+<div class="alert success">
+Account created successfully!
+</div>
+<?php endif; ?>
+
+<?php if (isset($_GET['activated'])): ?>
+<div class="alert success">
+Password saved. You can now log in.
+</div>
+<?php endif; ?>
+
+<?php if ($submitted && $error): ?>
+<div class="alert error">
+<?= htmlspecialchars($error) ?>
+</div>
+<?php endif; ?>
+
+<div class="login-mode-switch" id="loginModeSwitch">
+    <button type="button" class="active" data-mode="student">
+        <svg viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5Z" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12v5c0 1.5 2.5 3 6 3s6-1.5 6-3v-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Student
+    </button>
+    <button type="button" data-mode="admin">
+        <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V5Z" stroke-linecap="round" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Admin
+    </button>
+</div>
+
+<form method="POST">
+
+<div class="input-group">
+<input type="text" name="userid" id="userid" placeholder="Student ID" required>
+</div>
+
+<div class="input-group">
+<input type="password" id="password" name="userpassword" placeholder="Password" required>
+</div>
+
+<div class="show-pass" style="font-size:12px; margin-bottom:15px;">
+<input type="checkbox" onclick="togglePassword()"> Show Password
+</div>
+
+<input type="submit" value="Login" class="login-btn" id="loginBtn">
+
+<p style="margin-top:15px; font-size:13px;" id="signupLine">
+First time here? <a href="student/activate.php">Activate your account</a>
+</p>
+
+<p style="margin-top:8px; font-size:12px; color:#9ca3af; display:none;" id="adminSignupLine">
+Main Admin? <a href="admin_signup.php">Register here</a><br>
+Forgot your password? <a href="admin/forgot_password.php">Reset it</a>
+</p>
+
+</form>
+
+</div>
+
+<script>
+function togglePassword(){
+    let x = document.getElementById("password");
+    x.type = x.type === "password" ? "text" : "password";
+}
+
+document.querySelector("form").addEventListener("submit", function(){
+    document.getElementById("loginBtn").value = "Logging in...";
+});
+
+document.getElementById("backBtn")?.addEventListener("click", function (e) {
+    <?php if (($_GET['action'] ?? '') === 'logout'): ?>
+    return;
+    <?php endif; ?>
+
+    const cameFromSameSite =
+        document.referrer && document.referrer.indexOf(window.location.host) !== -1;
+    const hasHistoryToGoBackTo = window.history.length > 1;
+
+    if (cameFromSameSite && hasHistoryToGoBackTo) {
+        e.preventDefault();
+        window.history.back();
+    }
+});
+
+const modeButtons = document.querySelectorAll("#loginModeSwitch button");
+const useridInput = document.getElementById("userid");
+const signupLine = document.getElementById("signupLine");
+const adminSignupLine = document.getElementById("adminSignupLine");
+
+modeButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+        modeButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        if (btn.dataset.mode === "admin") {
+            useridInput.placeholder = "Admin Username";
+            signupLine.style.display = "none";
+            adminSignupLine.style.display = "block";
+        } else {
+            useridInput.placeholder = "Student ID";
+            signupLine.style.display = "block";
+            adminSignupLine.style.display = "none";
+        }
+    });
+});
+</script>
+
+</body>
+</html>

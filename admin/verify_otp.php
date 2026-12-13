@@ -3,7 +3,7 @@ require __DIR__ . '/../db.php';
 require __DIR__ . '/../includes/otp.php';
 
 $otp = $_SESSION['otp'] ?? null;
-if (!$otp) { header('Location: ../login.php'); exit; }
+if (!$otp) { header('Location: login.php'); exit; }
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -21,10 +21,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $s->bind_param('sss', $d['username'], $d['hash'], $row['email']); $s->execute();
             send_mail($row['email'], 'Main Admin account created', 'Your Main Admin account is now active.');
         }
-        header('Location: ../login.php'); exit;
+        header('Location: login.php'); exit;
     }
 }
 page('Check your email', $error,
     field('code', 'If the details are valid, a 6-digit code was sent', 'text',
           "inputmode='numeric' maxlength='6' autocomplete='one-time-code'"),
-    'Verify', "<a href='../login.php'>Back to login</a>");
+    'Verify', "<a href='login.php'>Back to login</a>");

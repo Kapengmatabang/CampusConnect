@@ -11,7 +11,6 @@ if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
 function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES); }
 function csrf_ok() { return hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? ''); }
 
-// Brevo HTTP API (works on Render free, where SMTP ports are blocked)
 function send_mail($to, $subject, $text) {
     $ctx = stream_context_create(['http' => [
         'method' => 'POST', 'timeout' => 10, 'ignore_errors' => true,
@@ -27,18 +26,15 @@ function send_mail($to, $subject, $text) {
     return $ok;
 }
 
-// Creates and emails a 6-digit code. Returns its row id, or false.
 function otp_start($conn, $purpose, $email, $adminId = 0, $payload = []) {
     $conn->query("DELETE FROM auth_codes WHERE created_at < NOW() - INTERVAL 1 DAY");
 
-    // max 1 code per minute and 5 per hour, so guessing cannot be repeated endlessly
     $s = $conn->prepare("SELECT COUNT(*), COALESCE(SUM(created_at > NOW() - INTERVAL 1 MINUTE),0)
         FROM auth_codes WHERE email=? AND purpose=? AND created_at > NOW() - INTERVAL 1 HOUR");
     $s->bind_param('ss', $email, $purpose); $s->execute();
     [$hour, $minute] = $s->get_result()->fetch_row();
     if ($hour >= 5 || $minute > 0) return false;
 
-    // older codes stop working
     $s = $conn->prepare("UPDATE auth_codes SET expires_at=NOW() WHERE email=? AND purpose=?");
     $s->bind_param('ss', $email, $purpose); $s->execute();
 
@@ -58,7 +54,6 @@ function otp_start($conn, $purpose, $email, $adminId = 0, $payload = []) {
     return $sent ? $id : false;
 }
 
-// Returns the code's row if correct (single use, 5 tries), else null.
 function otp_check($conn, $id, $code, $purpose) {
     $s = $conn->prepare("UPDATE auth_codes SET attempts=attempts+1
         WHERE id=? AND purpose=? AND attempts<5 AND expires_at>NOW()");

@@ -3,7 +3,6 @@ require __DIR__ . '/../db.php';
 
 $id = $_POST['id'];
 
-// SIMPLE PROMPT (you can make UI later)
 $date = date("Y-m-d H:i:s", strtotime("+2 days"));
 $location = "Admin Office";
 

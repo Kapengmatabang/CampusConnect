@@ -28,13 +28,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             send_mail($row['email'], 'Your password was changed',
                 "Your admin password was just changed.\nIf this was not you, contact your system administrator now.");
             unset($_SESSION['reset']);
-            header('Location: ../login.php'); exit;
+            header('Location: login.php'); exit;
         }
     }
 }
 if (!isset($_SESSION['reset'])) {
     page('Reset password', $error, field('email', 'Admin email', 'email'), 'Send code',
-        "<a href='../login.php'>Back to login</a>");
+        "<a href='login.php'>Back to login</a>");
 } else {
     page('Set a new password', $error,
         field('code', 'Code from your email (if the account exists)', 'text', "inputmode='numeric' maxlength='6'")

@@ -1,5 +1,5 @@
 <?php
-require 'auth.php'; // sets $conn, $scopedOrgId, $isSuperAdmin; redirects if not logged in as admin
+require 'auth.php'; 
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
@@ -14,14 +14,10 @@ if (!$id || !in_array($status, $allowedStatuses, true)) {
     die(" Missing or invalid data.");
 }
 
-// RBAC CHECK: a scoped org admin can only act on applications that
-// belong to their own organization.
 requireOrgAccessToApplication($conn, $id, $scopedOrgId, $isSuperAdmin);
 
-// ================= UPDATE STATUS =================
 if ($status === 'Rejected') {
-    // Store the reapply date in the DB (not just in the email text) so
-    // it can be shown on Records and checked later by the notifier script.
+
     $reapplyDateSql = date('Y-m-d', strtotime('+30 days'));
     $stmt = $conn->prepare("
         UPDATE applications
@@ -35,7 +31,6 @@ if ($status === 'Rejected') {
 }
 $stmt->execute();
 
-// ================= GET STUDENT + ORG INFO FOR EMAIL =================
 $get = $conn->prepare("
     SELECT s.email, s.full_name, o.org_name
     FROM applications a
@@ -57,7 +52,7 @@ if ($data) {
         $mail->SMTPAuth = true;
 
         $mail->Username = 'millionmikay@gmail.com';
-        $mail->Password = 'ceflpwtnrlzflnyx'; // app password
+        $mail->Password = 'ceflpwtnrlzflnyx'; 
 
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port = 587;
@@ -68,7 +63,6 @@ if ($data) {
 
         if ($status === 'Rejected') {
 
-            // Reapply waiting period — adjust to match your org's actual policy
             $reapplyDate = date('F j, Y', strtotime('+30 days'));
 
             $mail->Subject = 'Application Update — ' . $data['org_name'];
@@ -82,7 +76,7 @@ if ($data) {
                 <p>— CampusConnect</p>
             ";
 
-        } else { // Approved
+        } else {
             $mail->Subject = 'Congratulations! Application Approved — ' . $data['org_name'];
             $mail->Body = "
                 <h2>Congratulations!</h2>
@@ -100,7 +94,6 @@ if ($data) {
     }
 }
 
-// ================= REDIRECT BACK TO WHEREVER THIS CAME FROM =================
 $referer = $_SERVER['HTTP_REFERER'] ?? 'applications.php';
 header("Location: " . $referer);
 exit();

@@ -1,9 +1,5 @@
 <?php
-require 'auth.php'; // sets $conn, $scopedOrgId, $isSuperAdmin; redirects if not logged in as admin
-
-// Only the Main Admin can permanently delete an applicant record.
-// Org admins never see this button, but this is the actual enforcement
-// point — never trust the UI alone.
+require 'auth.php'; 
 requireSuperAdmin($isSuperAdmin);
 
 $id = intval($_POST['id'] ?? 0);

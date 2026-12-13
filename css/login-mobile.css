@@ -1,0 +1,18 @@
+/* Mobile size overrides for login.php and admin/login.php (load after login.css) */
+@media (max-width: 600px) {
+    html, body { min-height: 100vh; }
+    body { padding: 70px 16px 30px !important; box-sizing: border-box; display: block !important; }
+    .back-btn { font-size: 16px !important; padding: 10px 14px !important; }
+    .back-btn svg { width: 20px !important; height: 20px !important; }
+    .logo { display: block !important; width: 110px !important; max-width: 40% !important; height: auto !important; margin: 0 auto 16px !important; }
+    .container { width: 100% !important; max-width: 480px !important; margin: 0 auto !important; padding: 28px 20px !important; box-sizing: border-box; border-radius: 18px !important; }
+    .container h2 { font-size: 28px !important; margin-bottom: 6px !important; }
+    .container .sub { font-size: 16px !important; margin-bottom: 20px !important; }
+    .alert { font-size: 15px !important; padding: 12px 14px !important; }
+    .input-group { margin-bottom: 14px !important; }
+    .input-group input, input[type="text"], input[type="password"] { width: 100% !important; font-size: 16px !important; padding: 15px 14px !important; box-sizing: border-box; border-radius: 12px !important; }
+    .show-pass { font-size: 15px !important; margin-bottom: 18px !important; }
+    .show-pass input[type="checkbox"] { width: 18px !important; height: 18px !important; padding: 0 !important; vertical-align: middle; margin-right: 6px; }
+    .login-btn { width: 100% !important; font-size: 18px !important; padding: 16px !important; border-radius: 12px !important; }
+    .extra-links { font-size: 15px !important; margin-top: 18px !important; }
+}

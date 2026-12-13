@@ -1,9 +1,7 @@
 <?php
 
-require 'auth.php'; // sets $conn, $scopedOrgId, $isSuperAdmin
+require 'auth.php'; 
 
-// This page is the Org Admin's home.
-// Main Admin has their own full dashboard.php.
 if ($isSuperAdmin) {
     header("Location: dashboard.php");
     exit();
@@ -14,7 +12,6 @@ $today = date('Y-m-d');
 $orgError = "";
 $orgSuccess = "";
 
-// ================= EDIT ORGANIZATION (own org only) =================
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_org'])) {
 
@@ -22,7 +19,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_org'])) {
     $orgPositions = trim($_POST['positions'] ?? '');
     $orgQualifications = trim($_POST['qualifications'] ?? '');
 
-    // Org name and course group are managed by Main Admin.
 
     if (!empty($_FILES['org_image']['name'])) {
 
@@ -78,7 +74,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_org'])) {
     }
 }
 
-// ================= ORG INFO =================
 
 $orgStmt = $conn->prepare("
     SELECT org_name, description, image, positions, qualifications
@@ -91,7 +86,6 @@ $orgStmt->execute();
 
 $org = $orgStmt->get_result()->fetch_assoc();
 
-// ================= APPLICATION STATS =================
 
 $statStmt = $conn->prepare("
     SELECT
@@ -109,7 +103,7 @@ $statStmt->execute();
 
 $stats = $statStmt->get_result()->fetch_assoc();
 
-// ================= TODAY'S INTERVIEWS =================
+
 
 $todayStmt = $conn->prepare("
     SELECT a.*, s.full_name
@@ -178,8 +172,6 @@ $todayInterviews = $todayStmt->get_result();
 
 <div class="main">
 
-    <!-- ORGANIZATION HEADER -->
-
     <div class="org-header">
 
         <img
@@ -212,8 +204,6 @@ $todayInterviews = $todayStmt->get_result();
     </div>
 
 
-    <!-- ALERTS -->
-
     <?php if ($orgSuccess): ?>
 
         <div class="alert success">
@@ -231,8 +221,6 @@ $todayInterviews = $todayStmt->get_result();
 
     <?php endif; ?>
 
-
-    <!-- STATISTICS -->
 
     <div class="cards">
 
@@ -283,8 +271,6 @@ $todayInterviews = $todayStmt->get_result();
     </div>
 
 
-    <!-- NOTIFICATION -->
-
     <?php
     $pendingCount = (int)($stats['pending'] ?? 0);
     ?>
@@ -292,8 +278,6 @@ $todayInterviews = $todayStmt->get_result();
     <div class="notification-card <?= $pendingCount > 0 ? 'has-new' : '' ?>">
 
         <div class="notif-icon">
-
-            🔔
 
             <?php if ($pendingCount > 0): ?>
 
@@ -343,8 +327,6 @@ $todayInterviews = $todayStmt->get_result();
 
     </div>
 
-
-    <!-- TODAY'S INTERVIEWS -->
 
     <div class="section">
 
@@ -430,8 +412,6 @@ $todayInterviews = $todayStmt->get_result();
 
 </div>
 
-
-<!-- EDIT ORGANIZATION MODAL -->
 
 <div id="orgModal" class="modal">
 
@@ -549,7 +529,6 @@ function closeEditOrgModal() {
 }
 
 
-/* Re-open modal automatically on validation error */
 
 <?php if ($orgError): ?>
 
@@ -559,8 +538,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 <?php endif; ?>
 
-
-/* ============ THEME TOGGLE ============ */
 
 const root = document.documentElement;
 

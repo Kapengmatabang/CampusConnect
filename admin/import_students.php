@@ -1,5 +1,5 @@
 <?php
-// Main Admin only: create student accounts from the official student list (CSV).
+
 require __DIR__ . '/../db.php';
 require __DIR__ . '/../includes/otp.php';
 

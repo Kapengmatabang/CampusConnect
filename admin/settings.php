@@ -1,3 +1,4 @@
+
 <?php
 
 require 'auth.php';
@@ -7,8 +8,6 @@ $adminId = $_SESSION['user'];
 $success = "";
 $error = "";
 
-// ================= GET CURRENT ADMIN INFO =================
-
 $stmt = $conn->prepare("SELECT * FROM admins WHERE id = ?");
 $stmt->bind_param("i", $adminId);
 $stmt->execute();
@@ -17,8 +16,6 @@ $admin = $stmt->get_result()->fetch_assoc();
 if (!$admin) {
     die("Admin account not found.");
 }
-
-// ================= UPDATE USERNAME =================
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_username'])) {
 
@@ -49,8 +46,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_username'])) {
         }
     }
 }
-
-// ================= UPDATE PASSWORD =================
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_password'])) {
 
@@ -85,8 +80,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_password'])) {
         $success = "Password updated successfully.";
     }
 }
-
-// ================= ADD ORG ADMIN (super admin only) =================
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_org_admin'])) {
 
@@ -136,16 +129,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_org_admin'])) {
     }
 }
 
-// ================= REMOVE ORG ADMIN (super admin only) =================
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove_org_admin'])) {
 
     requireSuperAdmin($isSuperAdmin);
 
     $removeId = intval($_POST['remove_id'] ?? 0);
-
-    // Safety: only ever delete accounts that actually belong to an org,
-    // never allow this form to touch a super admin account.
 
     $del = $conn->prepare(
         "DELETE FROM admins WHERE id = ? AND org_id IS NOT NULL"
@@ -157,7 +145,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove_org_admin'])) 
     $success = "Organization admin access removed.";
 }
 
-// Builds a short lowercase "code" for the org-admin username suggestion
 function orgCodeFor($org) {
 
     $group = strtoupper(trim($org['course_group']));
@@ -173,8 +160,6 @@ function orgCodeFor($org) {
 
     return strtolower($group);
 }
-
-// ================= DATA FOR THE PANEL =================
 
 $orgAdmins = null;
 $availableOrgs = null;
@@ -214,11 +199,8 @@ if ($isSuperAdmin) {
 <html>
 
 <head>
-
     <title>Settings</title>
-
     <link rel="stylesheet" href="../css/admin/settings.css">
-
 </head>
 
 <body>
@@ -260,7 +242,6 @@ if ($isSuperAdmin) {
 
 </div>
 
-
 <div class="main">
 
     <h2>
@@ -276,7 +257,6 @@ if ($isSuperAdmin) {
         Manage your admin account<?= $isSuperAdmin ? ' and organization admin access' : '' ?>.
     </p>
 
-
     <?php if ($success): ?>
 
         <div class="alert success">
@@ -285,7 +265,6 @@ if ($isSuperAdmin) {
 
     <?php endif; ?>
 
-
     <?php if ($error): ?>
 
         <div class="alert error">
@@ -293,9 +272,6 @@ if ($isSuperAdmin) {
         </div>
 
     <?php endif; ?>
-
-
-    <!-- USERNAME -->
 
     <div class="panel">
 
@@ -328,9 +304,6 @@ if ($isSuperAdmin) {
         </p>
 
     </div>
-
-
-    <!-- PASSWORD -->
 
     <div class="panel">
 
@@ -393,10 +366,7 @@ if ($isSuperAdmin) {
 
     </div>
 
-
     <?php if ($isSuperAdmin): ?>
-
-    <!-- ORGANIZATION ADMINS -->
 
     <div class="panel">
 
@@ -408,7 +378,6 @@ if ($isSuperAdmin) {
             They'll only see and manage their own organization's applications
             and posts once that scoping is wired in.
         </p>
-
 
         <?php if ($orgAdmins && $orgAdmins->num_rows > 0): ?>
 
@@ -429,7 +398,6 @@ if ($isSuperAdmin) {
                         </small>
 
                     </div>
-
 
                     <form
                         method="POST"
@@ -466,9 +434,6 @@ if ($isSuperAdmin) {
 
     </div>
 
-
-    <!-- ADD ORG ADMIN -->
-
     <div class="panel">
 
         <h3>Add Organization Admin</h3>
@@ -478,7 +443,6 @@ if ($isSuperAdmin) {
             A suggested username fills in automatically,
             feel free to customize it later on.
         </p>
-
 
         <?php if ($availableOrgs && $availableOrgs->num_rows > 0): ?>
 
@@ -509,7 +473,6 @@ if ($isSuperAdmin) {
 
             </select>
 
-
             <label>Username</label>
 
             <input
@@ -523,7 +486,6 @@ if ($isSuperAdmin) {
             <p class="hint">
                 Auto-generated when you pick an organization — you can still edit it before saving.
             </p>
-
 
             <label>Password</label>
 
@@ -551,7 +513,6 @@ if ($isSuperAdmin) {
 
             </div>
 
-
             <button type="submit" name="add_org_admin">
                 Create Account
             </button>
@@ -568,7 +529,6 @@ if ($isSuperAdmin) {
 
     </div>
 
-
     <script>
 
     const orgSelectEl = document.getElementById("orgSelect");
@@ -578,7 +538,6 @@ if ($isSuperAdmin) {
 
     let usernameManuallyEdited = false;
 
-
     if (orgUsernameFieldEl) {
 
         orgUsernameFieldEl.addEventListener("input", () => {
@@ -586,7 +545,6 @@ if ($isSuperAdmin) {
         });
 
     }
-
 
     if (orgSelectEl) {
 
@@ -608,7 +566,6 @@ if ($isSuperAdmin) {
         });
 
     }
-
 
     function toggleOrgPassword() {
 
@@ -632,7 +589,6 @@ if ($isSuperAdmin) {
     <?php endif; ?>
 
 </div>
-
 
 <script>
 
@@ -660,9 +616,6 @@ function toggleAllPasswords() {
 
 }
 
-
-// ============ THEME TOGGLE ============
-
 const root = document.documentElement;
 
 const themeToggle =
@@ -673,7 +626,6 @@ const themeIcon =
 
 const themeLabel =
     document.getElementById("themeLabel");
-
 
 function applyTheme(theme) {
 
@@ -695,12 +647,10 @@ function applyTheme(theme) {
 
 }
 
-
 const savedTheme =
     localStorage.getItem("cc_admin_theme") || "dark";
 
 applyTheme(savedTheme);
-
 
 themeToggle.addEventListener("click", () => {
 

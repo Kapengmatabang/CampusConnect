@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -8,16 +9,12 @@
     <link rel="icon" type="image/png" href="img/favicon.png" />
     <link rel="stylesheet" href="css/style.css" />
 
-    <!-- RESPONSIVE FIX (kept after style.css so it overrides it) -->
     <style>
-
-      /* ===== #1 SMOOTH SCROLLING ===== */
       html {
         scroll-behavior: smooth;
-        scroll-padding-top: 80px; /* so the sticky navbar doesn't cover the section title */
+        scroll-padding-top: 80px;
       }
 
-      /* ===== #6 ACCESSIBILITY ===== */
       .skip-link {
         position: absolute;
         left: 12px;
@@ -31,27 +28,30 @@
         text-decoration: none;
         transition: top 0.2s;
       }
+
       .skip-link:focus {
         top: 12px;
       }
 
-      /* visible outline for keyboard users */
       a:focus-visible,
       button:focus-visible {
         outline: 3px solid #f5a623;
         outline-offset: 3px;
       }
 
-      /* respect "reduce motion" device setting */
       @media (prefers-reduced-motion: reduce) {
-        html { scroll-behavior: auto; }
-        *, *::before, *::after {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
           animation-duration: 0.01ms !important;
           transition-duration: 0.01ms !important;
         }
       }
 
-      /* ===== #5 BIGGER TOUCH TARGETS (44px minimum) ===== */
       .login-btn,
       .login-btn.small {
         min-height: 44px;
@@ -60,11 +60,13 @@
         padding-right: 20px;
         cursor: pointer;
       }
+
       .carousel-arrow {
         min-width: 48px;
         min-height: 48px;
         cursor: pointer;
       }
+
       .mnav-item,
       .mnav-fab {
         min-width: 48px;
@@ -73,6 +75,7 @@
         align-items: center;
         justify-content: center;
       }
+
       .nav-links a,
       .footer-links a,
       .about-teaser-link {
@@ -80,26 +83,28 @@
         align-items: center;
         min-height: 44px;
       }
-      /* dots stay small visually but get a large tap area */
+
       button.dot {
         border: 0;
         padding: 0;
         position: relative;
         cursor: pointer;
       }
+
       button.dot::after {
         content: "";
         position: absolute;
         inset: -14px;
       }
 
-      *, *::before, *::after {
+      *,
+      *::before,
+      *::after {
         box-sizing: border-box;
       }
 
-      /* Stops anything from making the page wider than the screen.
-         This is what caused the white gap on the right. */
-      html, body {
+      html,
+      body {
         width: 100%;
         max-width: 100%;
         margin: 0;
@@ -107,7 +112,9 @@
         overflow-x: clip;
       }
 
-      img, svg, video {
+      img,
+      svg,
+      video {
         max-width: 100%;
       }
 
@@ -132,50 +139,58 @@
         box-sizing: border-box;
       }
 
-      /* TABLETS / SMALL LAPTOPS */
       @media (max-width: 1024px) {
         .hero .heading-text {
           font-size: clamp(28px, 5vw, 48px);
         }
+
         .hero .sub-text {
           font-size: clamp(14px, 2.2vw, 18px);
         }
+
         .dot-grid,
         .side-decor {
           display: none;
         }
       }
 
-      /* PHONES */
       @media (max-width: 768px) {
         .hero {
           padding-left: 16px;
           padding-right: 16px;
         }
+
         .hero .heading-text {
           font-size: clamp(24px, 7vw, 36px);
           line-height: 1.2;
         }
+
         .info-section {
           padding-left: 16px;
           padding-right: 16px;
         }
+
         .info-section h1 {
           font-size: clamp(22px, 6vw, 30px);
         }
+
         .info-section h2 {
           font-size: clamp(20px, 5.5vw, 26px);
         }
+
         .contact-details,
         .contact-details a {
           word-break: break-word;
         }
+
         .mobile-navbar {
           max-width: calc(100% - 24px);
         }
+
         body {
           padding-bottom: 90px;
         }
+
         .footer-links {
           flex-wrap: wrap;
           justify-content: center;
@@ -183,7 +198,6 @@
         }
       }
 
-      /* PHONES HELD SIDEWAYS */
       @media (max-height: 500px) and (orientation: landscape) {
         .hero {
           min-height: 100vh;
@@ -198,7 +212,6 @@
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
-    <!-- NAVBAR -->
     <nav class="navbar" aria-label="Main navigation">
       <div class="nav-logo">
         <img src="img/cclogo.png" alt="PLMUN Logo" />
@@ -212,14 +225,13 @@
 
         <div class="nav-buttons">
           <a href="login.php"><button class="login-btn small">Login</button></a>
-          <a href="signup.php"
-            ><button class="login-btn outline small">Sign Up</button></a
-          >
+          <a href="signup.php">
+            <button class="login-btn outline small">Sign Up</button>
+          </a>
         </div>
       </div>
     </nav>
 
-    <!-- FLOATING MOBILE BOTTOM NAVBAR -->
     <nav class="mobile-navbar" id="mobileNavbar" aria-label="Mobile navigation">
       <a href="#home" class="mnav-item active" aria-label="Home">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -258,99 +270,92 @@
     </nav>
 
     <main id="main-content" tabindex="-1">
-    <!-- HERO -->
-    <div class="hero" id="home">
-      <div>
-        <div class="heading-text">Your Campus Journey Starts Here</div>
-        <div class="sub-text">
-          Explore student organizations, join exciting events, and build
-          meaningful connections.
-        </div>
-      </div>
-    </div>
-
-    <!-- ABOUT TEASER (full About/Mission/Vision content now lives on about.html) -->
-    <div class="info-section about-teaser" id="about">
-
-      <div class="dot-grid left"></div>
-      <div class="side-decor left">
-        <svg viewBox="0 0 100 100" fill="none">
-          <path d="M15 40 L50 22 L85 40 L50 58 Z" stroke="#16a34a" stroke-width="2.5" stroke-linejoin="round"/>
-          <path d="M30 47 V68 Q50 80 70 68 V47" stroke="#16a34a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <line x1="85" y1="40" x2="85" y2="62" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
-      </div>
-
-      <div class="dot-grid right"></div>
-      <div class="side-decor right">
-        <svg viewBox="0 0 100 100" fill="none">
-          <path d="M50 20 V80 M50 20 C35 24 22 24 15 30 V72 C22 66 35 66 50 70 M50 20 C65 24 78 24 85 30 V72 C78 66 65 66 50 70" stroke="#f5a623" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-        </svg>
-      </div>
-
-      <span class="eyebrow">About Us</span>
-      <h2>Built for PLMUN Organizations, by PLMUN IT students</h2>
-      <p>
-        CampusConnect is a capstone project of IT students for organization recruitment and campus engagement platform of Pamantasan ng Lungsod ng Muntinlupa, one place to discover organizations, apply online, and track your status.
-      </p>
-      <a href="about.html" class="about-teaser-link">Learn More About Us →</a>
-    </div>
-
-    <!--FEATURES-->
-    <div class="info-section alt" id="features">
-      <h1>What You Can Do in CampusConnect?</h1>
-
-      <div class="feature-carousel" role="region" aria-roledescription="carousel" aria-label="Features">
-        <button class="carousel-arrow left" id="prevFeature" aria-label="Previous">&#10094;</button>
-
-        <div class="feature-track-wrapper">
-          <div class="feature-track" id="featureTrack">
-            <div class="feature-card">
-              <h2>Discover Student Organizations</h2>
-              <p>Browse accredited student clubs and organizations based on your interests, academic programs, and extracurricular activities.</p>
-            </div>
-            <div class="feature-card">
-              <h2>Apply Online</h2>
-              <p>Submit organization applications without the need for printed forms. Track your application status in real time.</p>
-            </div>
-            <div class="feature-card">
-              <h2>Stay Updated</h2>
-              <p>Receive announcements about recruitment periods, campus activities, seminars, workshops, competitions, and university events.</p>
-            </div>
-            <div class="feature-card">
-              <h2>View Upcoming Events</h2>
-              <p>See upcoming organization activities through an organized event calendar.</p>
-            </div>
-            <div class="feature-card">
-              <h2>Get Notifications</h2>
-              <p>Receive notifications regarding announcements, application updates, interview schedules, and event reminders.</p>
-            </div>
-            <div class="feature-card">
-              <h2>Connect with the Community</h2>
-              <p>Interact with organizations and become part of a vibrant student community that encourages collaboration and leadership.</p>
-            </div>
+      <div class="hero" id="home">
+        <div>
+          <div class="heading-text">Your Campus Journey Starts Here</div>
+          <div class="sub-text">
+            Explore student organizations, join exciting events, and build
+            meaningful connections.
           </div>
         </div>
-
-        <button class="carousel-arrow right" id="nextFeature" aria-label="Next">&#10095;</button>
       </div>
 
-      <div class="carousel-dots" id="carouselDots" role="group" aria-label="Choose feature"></div>
-    </div>
+      <div class="info-section about-teaser" id="about">
+        <div class="dot-grid left"></div>
+        <div class="side-decor left">
+          <svg viewBox="0 0 100 100" fill="none">
+            <path d="M15 40 L50 22 L85 40 L50 58 Z" stroke="#16a34a" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M30 47 V68 Q50 80 70 68 V47" stroke="#16a34a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <line x1="85" y1="40" x2="85" y2="62" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
 
-    <!-- CONTACT -->
-    <div class="info-section" id="contact">
-      <h2>Contact Us</h2>
-      <p>Have questions or suggestions? Reach out to us anytime.</p>
+        <div class="dot-grid right"></div>
+        <div class="side-decor right">
+          <svg viewBox="0 0 100 100" fill="none">
+            <path d="M50 20 V80 M50 20 C35 24 22 24 15 30 V72 C22 66 35 66 50 70 M50 20 C65 24 78 24 85 30 V72 C78 66 65 66 50 70" stroke="#f5a623" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+          </svg>
+        </div>
 
-      <ul class="contact-details">
-        <li>Email: <a href="mailto:campusconnect@plmun.edu.ph">campusconnect@gmail.com</a></li>
-      </ul>
-    </div>
+        <span class="eyebrow">About Us</span>
+        <h2>Built for PLMUN Organizations, by PLMUN IT students</h2>
+        <p>
+          CampusConnect is a capstone project of IT students for organization recruitment and campus engagement platform of Pamantasan ng Lungsod ng Muntinlupa, one place to discover organizations, apply online, and track your status.
+        </p>
+        <a href="about.html" class="about-teaser-link">Learn More About Us →</a>
+      </div>
 
+      <div class="info-section alt" id="features">
+        <h1>What You Can Do in CampusConnect?</h1>
+
+        <div class="feature-carousel" role="region" aria-roledescription="carousel" aria-label="Features">
+          <button class="carousel-arrow left" id="prevFeature" aria-label="Previous">&#10094;</button>
+
+          <div class="feature-track-wrapper">
+            <div class="feature-track" id="featureTrack">
+              <div class="feature-card">
+                <h2>Discover Student Organizations</h2>
+                <p>Browse accredited student clubs and organizations based on your interests, academic programs, and extracurricular activities.</p>
+              </div>
+              <div class="feature-card">
+                <h2>Apply Online</h2>
+                <p>Submit organization applications without the need for printed forms. Track your application status in real time.</p>
+              </div>
+              <div class="feature-card">
+                <h2>Stay Updated</h2>
+                <p>Receive announcements about recruitment periods, campus activities, seminars, workshops, competitions, and university events.</p>
+              </div>
+              <div class="feature-card">
+                <h2>View Upcoming Events</h2>
+                <p>See upcoming organization activities through an organized event calendar.</p>
+              </div>
+              <div class="feature-card">
+                <h2>Get Notifications</h2>
+                <p>Receive notifications regarding announcements, application updates, interview schedules, and event reminders.</p>
+              </div>
+              <div class="feature-card">
+                <h2>Connect with the Community</h2>
+                <p>Interact with organizations and become part of a vibrant student community that encourages collaboration and leadership.</p>
+              </div>
+            </div>
+          </div>
+
+          <button class="carousel-arrow right" id="nextFeature" aria-label="Next">&#10095;</button>
+        </div>
+
+        <div class="carousel-dots" id="carouselDots" role="group" aria-label="Choose feature"></div>
+      </div>
+
+      <div class="info-section" id="contact">
+        <h2>Contact Us</h2>
+        <p>Have questions or suggestions? Reach out to us anytime.</p>
+
+        <ul class="contact-details">
+          <li>Email: <a href="mailto:campusconnect@plmun.edu.ph">campusconnect@gmail.com</a></li>
+        </ul>
+      </div>
     </main>
 
-    <!-- FOOTER -->
     <div class="footer">
       <div class="footer-inner">
         <div class="footer-logo">
@@ -374,7 +379,6 @@
     </div>
 
     <script>
-      // FEATURE CAROUSEL
       const featureTrack = document.getElementById("featureTrack");
       const featureCards = document.querySelectorAll(".feature-card");
       const dotsContainer = document.getElementById("carouselDots");
@@ -412,7 +416,6 @@
         updateCarousel();
       });
 
-      // KEYBOARD: left / right arrow keys move the carousel
       document.addEventListener("keydown", (e) => {
         const tag = document.activeElement.tagName;
         if (tag === "INPUT" || tag === "TEXTAREA") return;
@@ -420,10 +423,12 @@
         if (e.key === "ArrowLeft") document.getElementById("prevFeature").click();
       });
 
-      // MOBILE NAVBAR ACTIVE STATE
       document.querySelectorAll(".mnav-item").forEach((item) => {
         item.addEventListener("click", () => {
-          document.querySelectorAll(".mnav-item").forEach((i) => { i.classList.remove("active"); i.removeAttribute("aria-current"); });
+          document.querySelectorAll(".mnav-item").forEach((i) => {
+            i.classList.remove("active");
+            i.removeAttribute("aria-current");
+          });
           item.classList.add("active");
           item.setAttribute("aria-current", "page");
         });

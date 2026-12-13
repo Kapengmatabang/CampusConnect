@@ -1,16 +1,4 @@
 <?php
-// ============================================================
-// Checks for rejected applicants whose reapply window opens
-// TOMORROW and sends a one-time heads-up email — not spammy,
-// fires exactly once per applicant the day before their window
-// actually opens.
-//
-// Meant to be run on a schedule (once a day is plenty), NOT loaded
-// in a browser by a logged-in admin.
-//
-// This is a background/CLI script, so it does NOT go through
-// auth.php (no admin session exists when a scheduler runs this).
-// ============================================================
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
@@ -22,9 +10,6 @@ if ($conn->connect_error) die("DB Error: " . $conn->connect_error . "\n");
 
 $today = date('Y-m-d');
 
-// Find rejected applications whose reapply window opens TOMORROW
-// (not today or already passed) — this is a heads-up notification sent
-// exactly once, the day before, so it never repeats or spammy.
 $tomorrow = date('Y-m-d', strtotime('+1 day'));
 
 $stmt = $conn->prepare("
@@ -75,7 +60,6 @@ while ($row = $result->fetch_assoc()) {
 
         $mail->send();
 
-        // Mark as notified so this doesn't get sent again tomorrow
         $update = $conn->prepare("UPDATE applications SET reapply_notified = 1 WHERE application_id = ?");
         $update->bind_param("i", $row['application_id']);
         $update->execute();

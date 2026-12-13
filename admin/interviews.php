@@ -1,9 +1,9 @@
 <?php
-require 'auth.php'; // sets $conn, $scopedOrgId, $isSuperAdmin; redirects if not logged in as admin
+require 'auth.php';
 
 $today = date('Y-m-d');
 
-// ================= STATS =================
+// stats
 if ($isSuperAdmin) {
     $stats = $conn->query("
         SELECT
@@ -28,7 +28,7 @@ if ($isSuperAdmin) {
     $stats = $statStmt->get_result()->fetch_assoc();
 }
 
-// ================= SCHEDULED INTERVIEWS =================
+// schedule interview
 if ($isSuperAdmin) {
     $scheduled = $conn->query("
         SELECT a.*, s.full_name, s.email, o.org_name
@@ -66,7 +66,7 @@ while ($row = $scheduled->fetch_assoc()) {
     }
 }
 
-// ================= RECENT DECISIONS (HISTORY) =================
+
 if ($isSuperAdmin) {
     $history = $conn->query("
         SELECT a.*, s.full_name, o.org_name
@@ -244,7 +244,7 @@ function renderInterviewTable($list, $showDecisionButtons = true) {
 
 </div>
 
-<!-- FILE PREVIEW MODAL -->
+
 <div id="fileModal" class="modal">
 <div class="modal-content">
     <div class="modal-header">
@@ -263,7 +263,7 @@ function renderInterviewTable($list, $showDecisionButtons = true) {
 </div>
 </div>
 
-<!-- SET / RESCHEDULE INTERVIEW MODAL -->
+
 <div id="interviewModal" class="modal">
 <div class="modal-content">
 <h3 id="interviewModalTitle">Reschedule Interview</h3>
@@ -285,9 +285,7 @@ function openFileModal(fileUrl){
     const frame = document.getElementById("filePreviewFrame");
     const unsupported = document.getElementById("filePreviewUnsupported");
 
-    // Only load the iframe for types browsers can actually render inline.
-    // Anything else (docx, pptx, etc) would just trigger a silent download
-    // instead of a preview, so we show a message instead.
+ 
     const previewable = /\.(pdf|png|jpe?g|gif|webp)$/i;
 
     if (previewable.test(fileUrl)) {
@@ -323,7 +321,7 @@ function closeInterviewModal(){
     document.getElementById("interviewModal").style.display = "none";
 }
 
-// ============ THEME TOGGLE ============
+
 const root = document.documentElement;
 const themeToggle = document.getElementById("themeToggle");
 const themeIcon = document.getElementById("themeIcon");
