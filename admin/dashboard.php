@@ -1069,12 +1069,12 @@ const themeLabel  = document.getElementById("themeLabel");
 function applyTheme(theme) {
     if (theme === "light") {
         root.classList.add("light");
-        themeIcon.textContent = "☀️";
+        themeIcon.textContent = "";
         themeLabel.textContent = "Light Mode";
         mobileThemeBtn.textContent = "Light Mode";
     } else {
         root.classList.remove("light");
-        themeIcon.textContent = "🌙";
+        themeIcon.textContent = "";
         themeLabel.textContent = "Dark Mode";
         mobileThemeBtn.textContent = "Dark Mode";
     }
